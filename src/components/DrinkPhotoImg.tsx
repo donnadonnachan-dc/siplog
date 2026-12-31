@@ -10,13 +10,23 @@ interface DrinkPhotoImgProps {
   className?: string;
 }
 
-export function DrinkPhotoImg({ photoId, category, alt, className = 'h-28 w-full' }: DrinkPhotoImgProps) {
-  const [url, setUrl] = useState<string | null>(null);
+interface ResolvedPhoto {
+  id: string;
+  url: string | null;
+}
+
+export function DrinkPhotoImg({
+  photoId,
+  category,
+  alt,
+  className = 'h-28 w-full',
+}: DrinkPhotoImgProps) {
+  const [resolved, setResolved] = useState<ResolvedPhoto | null>(null);
   const meta = CATEGORY_META[category];
 
   useEffect(() => {
     if (!photoId) {
-      setUrl(null);
+      setResolved(null);
       return;
     }
 
@@ -24,9 +34,13 @@ export function DrinkPhotoImg({ photoId, category, alt, className = 'h-28 w-full
     let objectUrl: string | null = null;
 
     db.photos.get(photoId).then((photo) => {
-      if (!active || !photo) return;
+      if (!active) return;
+      if (!photo) {
+        setResolved({ id: photoId, url: null });
+        return;
+      }
       objectUrl = URL.createObjectURL(photo.blob);
-      setUrl(objectUrl);
+      setResolved({ id: photoId, url: objectUrl });
     });
 
     return () => {
@@ -35,12 +49,22 @@ export function DrinkPhotoImg({ photoId, category, alt, className = 'h-28 w-full
     };
   }, [photoId]);
 
-  if (url) {
+  // While IndexedDB is still fetching a real photo, show a calm skeleton instead of flashing the illustration
+  if (photoId && resolved?.id !== photoId) {
+    return (
+      <div
+        aria-hidden="true"
+        className={`animate-pulse rounded-xl bg-milk/45 ${className}`}
+      />
+    );
+  }
+
+  if (photoId && resolved?.url) {
     return (
       <img
-        src={url}
+        src={resolved.url}
         alt={alt}
-        className={`rounded-xl object-cover ${className}`}
+        className={`animate-img-fade rounded-xl object-cover ${className}`}
       />
     );
   }

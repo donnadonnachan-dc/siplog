@@ -102,13 +102,15 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
       <header className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-espresso">我的饮品图鉴</h1>
-          <p className="mt-1 flex items-baseline gap-1 text-xs text-muted">
-            <span className="font-mono text-2xl font-bold text-espresso">{records.length}</span>
+          <p className="mt-1 flex items-baseline gap-1.5 text-xs text-muted">
+            <span className="font-display text-2xl tabular-nums text-espresso">
+              {records.length}
+            </span>
             <span>杯收藏</span>
           </p>
-          <p className="mt-0.5 text-[11px] text-muted">每一杯，都有自己的小故事。</p>
+          <p className="mt-0.5 text-xs text-muted">每一杯，都有自己的小故事。</p>
         </div>
-        <span className="pt-1 font-serif text-xs tracking-wide text-muted/80">SipLog</span>
+        <span className="pt-1 font-display text-sm italic tracking-wide text-muted">SipLog</span>
       </header>
 
       {/* Zone 2: Search + Filter Pills with live counts */}
@@ -132,14 +134,18 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                 key={f.key}
                 type="button"
                 onClick={() => setFilter(f.key)}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors ${
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? 'bg-espresso text-white'
                     : 'bg-transparent text-muted hover:bg-espresso/[0.05]'
                 }`}
               >
                 <span>{f.label}</span>
-                <span className={`font-mono text-[10px] ${active ? 'text-white/80' : 'text-muted/70'}`}>
+                <span
+                  className={`text-[11px] tabular-nums ${
+                    active ? 'text-white/80' : 'text-muted/80'
+                  }`}
+                >
                   {categoryCounts[f.key]}
                 </span>
               </button>
@@ -148,13 +154,13 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
         </div>
 
         {/* Sort & view switcher row */}
-        <div className="flex items-center justify-between pt-0.5 text-[11px] text-muted">
-          <span>最近收藏</span>
+        <div className="flex items-center justify-between pt-0.5 text-xs text-muted">
+          <span>按月收录</span>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={cycleSort}
-              className="inline-flex items-center gap-1 font-medium text-espresso/80 active:scale-95"
+              className="inline-flex items-center gap-1 font-medium text-espresso/85 active:scale-95"
             >
               <ArrowUpDown className="h-3 w-3" />
               {sortLabel}
@@ -185,8 +191,20 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
         </div>
       </div>
 
-      {/* Zone 3: Uniform Magazine Grid or Compact List */}
-      {filtered.length === 0 ? (
+      {/* Zone 3: Friendly Empty State vs Uniform Magazine Grid / Compact List */}
+      {records.length === 0 ? (
+        <div className="rounded-[22px] border border-dashed border-espresso/15 bg-card p-8 text-center">
+          <img
+            src="./illustrations/milk_tea.jpg"
+            alt=""
+            className="mx-auto h-20 w-20 rounded-2xl object-cover shadow-sm"
+          />
+          <p className="mt-3 text-sm font-semibold text-espresso">还没有收录饮品</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            点底部「+」记下第一杯，这里会慢慢排成你的专属饮品图鉴。
+          </p>
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-espresso/15 bg-card/80 p-10 text-center text-xs text-muted">
           没有找到匹配的饮品记录
         </div>
@@ -196,11 +214,11 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
             <section key={monthKey} className="space-y-2.5">
               {sortMode !== 'price' && (
                 <div className="flex items-baseline justify-between border-b border-espresso/[0.08] pb-1">
-                  <h2 className="font-mono text-xs font-semibold tracking-wider text-espresso/85">
+                  <h2 className="text-xs font-semibold tracking-wider tabular-nums text-espresso/85">
                     {monthKey.replace('-', ' / ')}
                   </h2>
-                  <span className="font-mono text-[10px] text-muted">
-                    {String(items.length).padStart(2, '0')} CUPS
+                  <span className="text-[11px] tabular-nums text-muted">
+                    {items.length} 杯
                   </span>
                 </div>
               )}
@@ -213,7 +231,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                       <article
                         key={drink.id}
                         onClick={() => onSelectDrink(drink)}
-                        className="group cursor-pointer overflow-hidden rounded-2xl border border-espresso/[0.06] bg-[#EFE8DE] shadow-[0_6px_18px_-14px_rgba(81,66,55,0.22)] transition-transform active:scale-[0.98]"
+                        className="group cursor-pointer overflow-hidden rounded-2xl border border-espresso/[0.06] bg-surface shadow-[0_6px_18px_-14px_rgba(81,66,55,0.2)] transition-transform active:scale-[0.98]"
                       >
                         <div className="overflow-hidden bg-card">
                           <DrinkPhotoImg
@@ -230,7 +248,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                           <p className="mt-0.5 truncate text-[11px] text-muted">
                             {drink.brandName || '自制'} · {meta.label}
                           </p>
-                          <p className="mt-0.5 text-[10px] text-muted/85">
+                          <p className="mt-0.5 text-[11px] tabular-nums text-muted">
                             {formatDateCN(drink.date)}
                           </p>
                         </div>
@@ -263,9 +281,11 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                           </p>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-[11px] text-muted">{formatDateCN(drink.date)}</p>
+                          <p className="text-[11px] tabular-nums text-muted">
+                            {formatDateCN(drink.date)}
+                          </p>
                           {typeof drink.priceMinor === 'number' && (
-                            <p className="mt-0.5 font-mono text-[11px] font-medium text-cocoa">
+                            <p className="mt-0.5 text-[11px] font-medium tabular-nums text-cocoa">
                               {formatPriceMinor(drink.priceMinor, drink.currency)}
                             </p>
                           )}

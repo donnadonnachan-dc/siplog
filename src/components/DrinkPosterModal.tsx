@@ -1,5 +1,5 @@
 import { toPng } from 'html-to-image';
-import { Calendar, Download, Edit3, Heart, Share2, X } from 'lucide-react';
+import { Calendar, Download, Edit3, Heart, Share2, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
@@ -175,7 +175,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
             <div className="relative flex items-start justify-between">
               <div>
                 <div className="inline-block -rotate-2">
-                  <span className="font-serif text-2xl font-semibold italic tracking-tight text-[#5A4537]">
+                  <span className="font-display text-2xl italic tracking-tight text-[#5A4537]">
                     SipLog
                   </span>
                   <div className="mt-[-2px] h-[3px] w-full rounded-full bg-[#EBC6C2]/80" />
@@ -184,7 +184,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                   一杯一记
                 </p>
               </div>
-              <div className="text-right font-mono text-[10px] leading-relaxed tracking-wider text-[#8E7B6B]">
+              <div className="text-right text-[11px] leading-relaxed tracking-wider tabular-nums text-[#8E7B6B]">
                 <p className="border-b border-[#514237]/15 pb-0.5 font-semibold text-[#6E5B4C]">
                   No.{noPadded}
                 </p>
@@ -204,16 +204,14 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 </div>
 
                 <div className="absolute -left-2 top-3 max-w-[68%] -rotate-2 rounded-xl bg-[#FAF4EA]/92 px-3 py-1.5 shadow-sm">
-                  <h3 className="truncate font-serif text-lg font-bold tracking-wide text-[#4D3B2E]">
+                  <h3 className="truncate text-lg font-bold tracking-wide text-[#4D3B2E]">
                     {drink.drinkName}
                   </h3>
                   <div className="mt-0.5 h-[2.5px] w-4/5 rounded-full bg-[#EFC9C5]" />
                 </div>
 
-                <div className="absolute -right-2 -top-2 flex h-8 w-8 rotate-6 items-center justify-center rounded-full border-2 border-[#FAF4EA] bg-[#EED6CE] text-sm shadow-sm">
-                  <span role="img" aria-label={meta.label}>
-                    {meta.emoji}
-                  </span>
+                <div className="absolute -right-2 -top-2 flex h-8 w-8 rotate-6 items-center justify-center rounded-full border-2 border-[#FAF4EA] bg-[#EED6CE] text-[#6E5243] shadow-sm">
+                  <Sparkles className="h-3.5 w-3.5" />
                 </div>
 
                 <div className="absolute -bottom-3 -left-2 -rotate-3 rounded-[4px] border border-[#E5D7C8] bg-[#F7EFE4] px-3 py-1.5 shadow-[0_6px_14px_-6px_rgba(81,66,55,0.3)]">
@@ -221,11 +219,11 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                     aria-hidden="true"
                     className="absolute left-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#C8B7A6]"
                   />
-                  <p className="pl-2 text-[10px] font-medium text-[#7A6656]">
+                  <p className="pl-2 text-[11px] font-medium text-[#7A6656]">
                     {drink.brandName || '自制 / 其他'}
                   </p>
                   {typeof drink.priceMinor === 'number' && (
-                    <p className="pl-2 font-mono text-sm font-bold text-[#4D3B2E]">
+                    <p className="pl-2 text-sm font-bold tabular-nums text-[#4D3B2E]">
                       {formatPriceMinor(drink.priceMinor, drink.currency)}
                     </p>
                   )}
@@ -252,7 +250,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
 
             <div className="mt-4 text-center">
               <div className="inline-block">
-                <p className="font-serif text-[15px] font-medium tracking-wide text-[#4D3B2E]">
+                <p className="text-[15px] font-medium tracking-wide text-[#4D3B2E]">
                   {noteText}
                 </p>
                 <div className="mx-auto mt-1 h-[3px] w-3/4 rounded-full bg-[#EFC9C5]/75" />
@@ -340,7 +338,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
             </div>
 
             <div className="mt-3.5 text-center">
-              <h3 className="font-serif text-xl font-bold tracking-wider text-[#3E2F23]">
+              <h3 className="text-xl font-bold tracking-wider text-[#3E2F23]">
                 {drink.drinkName}
               </h3>
               <p className="mt-0.5 text-xs tracking-widest text-[#6E5C49]">

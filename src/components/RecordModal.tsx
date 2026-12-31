@@ -136,7 +136,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
           <div className="mx-auto h-1 w-9 rounded-full bg-espresso/15" />
           <div className="mt-3 flex items-center justify-between pb-2">
             <div>
-              <p className="font-mono text-[10px] tracking-[0.22em] text-muted">
+              <p className="text-[11px] font-medium tracking-[0.18em] text-muted">
                 {editingDrink ? 'EDIT ENTRY' : 'NEW ENTRY'}
               </p>
               <h2 className="text-base font-semibold tracking-wide text-espresso">
@@ -220,7 +220,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
                     {brandName.trim() || 'SipLog'}
                   </p>
                 </div>
-                <span className="shrink-0 font-mono text-[10px] tracking-wider text-muted">
+                <span className="shrink-0 text-[11px] tracking-wider tabular-nums text-muted">
                   {date}
                 </span>
               </div>
@@ -296,7 +296,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
           <div className="space-y-4 rounded-2xl border border-espresso/[0.07] bg-card px-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
-                <span className="text-[10px] tracking-wider text-muted">饮品名称 *</span>
+                <span className="text-[11px] tracking-wider text-muted">饮品名称 *</span>
                 <input
                   type="text"
                   value={drinkName}
@@ -306,7 +306,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
                 />
               </label>
               <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
-                <span className="text-[10px] tracking-wider text-muted">品牌</span>
+                <span className="text-[11px] tracking-wider text-muted">品牌</span>
                 <input
                   type="text"
                   value={brandName}
@@ -319,29 +319,29 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
 
             <div className="grid grid-cols-2 gap-4">
               <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
-                <span className="text-[10px] tracking-wider text-muted">饮用日期</span>
+                <span className="text-[11px] tracking-wider text-muted">饮用日期</span>
                 <input
                   type="date"
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="mt-1 w-full bg-transparent font-mono text-xs text-espresso focus:outline-none"
+                  className="mt-1 w-full bg-transparent text-xs tabular-nums text-espresso focus:outline-none"
                 />
               </label>
               <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
-                <span className="text-[10px] tracking-wider text-muted">价格（选填）</span>
+                <span className="text-[11px] tracking-wider text-muted">价格（选填）</span>
                 <input
                   type="number"
                   step="0.01"
                   value={priceInput}
                   onChange={(e) => setPriceInput(e.target.value)}
                   placeholder="0.00"
-                  className="mt-1 w-full bg-transparent font-mono text-sm text-espresso placeholder:text-muted/45 focus:outline-none"
+                  className="mt-1 w-full bg-transparent text-sm tabular-nums text-espresso placeholder:text-muted/45 focus:outline-none"
                 />
               </label>
             </div>
 
             <label className="block">
-              <span className="text-[10px] tracking-wider text-muted">{APP_TEXT.form.note}</span>
+              <span className="text-[11px] tracking-wider text-muted">{APP_TEXT.form.note}</span>
               <textarea
                 rows={2}
                 value={note}

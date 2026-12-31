@@ -7,14 +7,14 @@ interface BottomNavProps {
 }
 
 const navItemClass = ({ isActive }: { isActive: boolean }) =>
-  `flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-    isActive ? 'text-espresso' : 'text-muted/80'
+  `flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+    isActive ? 'text-espresso' : 'text-muted'
   }`;
 
 export function BottomNav({ onAddClick }: BottomNavProps) {
   return (
     <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-[480px] -translate-x-1/2 border-t border-espresso/[0.08] bg-card/92 backdrop-blur-md safe-bottom">
-      <div className="grid h-15 grid-cols-5 items-center px-2 py-2">
+      <div className="grid h-16 grid-cols-5 items-center px-2">
         <NavLink to="/" end className={navItemClass}>
           <Home className="h-[18px] w-[18px] stroke-[1.8]" />
           <span>{APP_TEXT.nav.home}</span>

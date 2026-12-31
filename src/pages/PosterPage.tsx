@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { toPng } from 'html-to-image';
-import { ArrowLeft, Download, Share2 } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Share2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
 import { APP_TEXT, CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
@@ -11,20 +11,49 @@ import { shareOrDownloadPng } from '../utils/share';
 
 const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
+interface PosterRouteState {
+  mode?: 'monthly' | 'annual';
+  year?: number;
+  monthIdx?: number;
+}
+
 export function PosterPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const routeState = (location.state as PosterRouteState | null) ?? null;
+
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonthIdx = now.getMonth();
+
   const posterRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<'monthly' | 'annual'>('monthly');
+  const [mode, setMode] = useState<'monthly' | 'annual'>(routeState?.mode ?? 'monthly');
+  const [viewYear, setViewYear] = useState<number>(routeState?.year ?? currentYear);
+  const [viewMonthIdx, setViewMonthIdx] = useState<number>(routeState?.monthIdx ?? currentMonthIdx);
   const [exporting, setExporting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
   const records = useLiveQuery(() => db.records.toArray(), [], []);
-  const now = new Date();
-  const year = now.getFullYear();
-  const yearStr = String(year);
-  const monthIdx = now.getMonth();
-  const monthNum = String(monthIdx + 1).padStart(2, '0');
+  const yearStr = String(viewYear);
+  const monthNumber = viewMonthIdx + 1;
+  const monthNum = String(monthNumber).padStart(2, '0');
   const monthStr = `${yearStr}-${monthNum}`;
+
+  const isLatestPeriod =
+    mode === 'monthly'
+      ? viewYear === currentYear && viewMonthIdx === currentMonthIdx
+      : viewYear === currentYear;
+
+  const shiftPeriod = (delta: number) => {
+    setMessage(null);
+    if (mode === 'monthly') {
+      const next = new Date(viewYear, viewMonthIdx + delta, 1);
+      setViewYear(next.getFullYear());
+      setViewMonthIdx(next.getMonth());
+    } else {
+      setViewYear((y) => y + delta);
+    }
+  };
 
   const scoped = useMemo(
     () =>
@@ -69,12 +98,11 @@ export function PosterPage() {
 
   // Annual 12-month bar chart data
   const yearMonths = useMemo(() => {
-    const arr = Array.from({ length: 12 }, (_, i) => {
+    return Array.from({ length: 12 }, (_, i) => {
       const key = `${yearStr}-${String(i + 1).padStart(2, '0')}`;
       const count = records.filter((r) => r.date.startsWith(key)).length;
       return { month: i + 1, count };
     });
-    return arr;
   }, [records, yearStr]);
   const maxMonthCount = Math.max(1, ...yearMonths.map((m) => m.count));
 
@@ -120,7 +148,7 @@ export function PosterPage() {
       const result = await shareOrDownloadPng(
         dataUrl,
         filename,
-        mode === 'monthly' ? `${yearStr}年${monthNum}月饮品手记` : `${yearStr}年度饮品报告`
+        mode === 'monthly' ? `${yearStr}年${monthNumber}月饮品手记` : `${yearStr}年度饮品报告`
       );
       setMessage(
         result === 'shared'
@@ -133,6 +161,8 @@ export function PosterPage() {
       setExporting(false);
     }
   };
+
+  const isCurrentActualMonth = viewYear === currentYear && viewMonthIdx === currentMonthIdx;
 
   return (
     <div className="space-y-4 pb-10">
@@ -172,27 +202,58 @@ export function PosterPage() {
         </button>
       </div>
 
+      {/* Month / Year Switcher */}
+      <div className="mx-auto flex max-w-[360px] items-center justify-between rounded-full border border-espresso/[0.06] bg-card px-3 py-1.5">
+        <button
+          type="button"
+          onClick={() => shiftPeriod(-1)}
+          aria-label="上一期"
+          className="rounded-full p-1 text-muted transition-colors hover:bg-surface active:scale-90"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <span className="text-xs font-semibold tracking-wide tabular-nums text-espresso">
+          {mode === 'monthly' ? `${yearStr}年${monthNumber}月` : `${yearStr}年度`}
+        </span>
+        <button
+          type="button"
+          onClick={() => shiftPeriod(1)}
+          disabled={isLatestPeriod}
+          aria-label="下一期"
+          className="rounded-full p-1 text-muted transition-colors hover:bg-surface active:scale-90 disabled:opacity-30"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
+
       {/* Editorial Magazine Poster (Monthly & Annual tailored) */}
       <div
         ref={posterRef}
         className="mx-auto w-full max-w-[360px] rounded-[24px] border border-espresso/[0.08] bg-[#FAF7F2] px-5 py-6 text-[#3E352F] shadow-[0_18px_40px_-24px_rgba(62,53,47,0.28)]"
       >
         {/* Micro-label header */}
-        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[#8E8277]">
+        <div className="flex items-center justify-between text-[11px] tracking-[0.12em] text-[#7F7368]">
           <span>
-            SipLog · {mode === 'monthly' ? 'MONTHLY JOURNAL' : 'ANNUAL REPORT'}
+            <span className="font-display italic">SipLog</span> ·{' '}
+            {mode === 'monthly' ? 'MONTHLY JOURNAL' : 'ANNUAL REPORT'}
           </span>
-          <span>{mode === 'monthly' ? `${yearStr} / ${monthNum}` : yearStr}</span>
+          <span className="tabular-nums">
+            {mode === 'monthly' ? `${yearStr} / ${monthNum}` : yearStr}
+          </span>
         </div>
 
         {/* Two-line editorial headline */}
         <div className="mt-3.5">
           <h2 className="text-[22px] font-bold leading-[1.28] tracking-tight text-[#3E352F]">
-            {mode === 'monthly' ? '这一月，' : `${yearStr}，`}
+            {mode === 'monthly'
+              ? isCurrentActualMonth
+                ? '这一月，'
+                : `${monthNumber}月，`
+              : `${yearStr}，`}
             <br />
             {mode === 'monthly' ? '喝了些好东西。' : '被饮品治愈的一年。'}
           </h2>
-          <p className="mt-1.5 font-mono text-[9.5px] tracking-[0.12em] text-[#9A8E83]">
+          <p className="mt-1.5 text-[10px] tracking-[0.12em] text-[#8E8277]">
             A LITTLE MOMENT IN EVERY CUP.
           </p>
         </div>
@@ -244,24 +305,24 @@ export function PosterPage() {
         {/* Key Metrics: clean 2x2 editorial typography */}
         <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
           <div>
-            <p className="font-mono text-2xl font-bold leading-none text-[#3E352F]">
+            <p className="font-display text-2xl leading-none tabular-nums text-[#3E352F]">
               {String(total).padStart(2, '0')}
             </p>
-            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">
-              {mode === 'monthly' ? '本月饮品' : '全年饮品'}
+            <p className="mt-1.5 text-[11px] tracking-wide text-[#7F7368]">
+              {mode === 'monthly' ? `${monthNumber}月饮品` : '全年饮品'}
             </p>
           </div>
           <div>
-            <p className="font-mono text-2xl font-bold leading-none text-[#3E352F]">
+            <p className="font-display text-2xl leading-none tabular-nums text-[#3E352F]">
               {String(uniqueBrands).padStart(2, '0')}
             </p>
-            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">不同品牌</p>
+            <p className="mt-1.5 text-[11px] tracking-wide text-[#7F7368]">不同品牌</p>
           </div>
           <div>
             <p className="truncate text-base font-bold leading-none text-[#3E352F]">
               {topDrink || topCatLabel}
             </p>
-            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">
+            <p className="mt-1.5 text-[11px] tracking-wide text-[#7F7368]">
               {topDrink ? '最常喝饮品' : '最常喝类型'}
             </p>
           </div>
@@ -269,7 +330,7 @@ export function PosterPage() {
             <p className="truncate text-base font-bold leading-none text-[#3E352F]">
               {topBrand || topWeekday}
             </p>
-            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">
+            <p className="mt-1.5 text-[11px] tracking-wide text-[#7F7368]">
               {topBrand ? '最爱品牌' : '最爱喝的日子'}
             </p>
           </div>
@@ -278,10 +339,10 @@ export function PosterPage() {
         {/* Recorded spend subtle line */}
         <div className="mt-4 flex items-center justify-between border-t border-[#3E352F]/10 pt-3 text-[11px] text-[#7A6D62]">
           <span>已记录金额</span>
-          <span className="font-mono font-semibold text-[#3E352F]">
+          <span className="font-semibold tabular-nums text-[#3E352F]">
             {formatPriceMinor(totalMinor)}
             {unpricedCount > 0 && (
-              <span className="ml-1.5 text-[9.5px] font-normal text-[#9A8E83]">
+              <span className="ml-1.5 text-[11px] font-normal text-[#8E8277]">
                 (另 {unpricedCount} 杯未填)
               </span>
             )}
@@ -291,8 +352,8 @@ export function PosterPage() {
         {/* Monthly: Dot calendar | Annual: 12-month bar chart */}
         {mode === 'monthly' ? (
           (() => {
-            const firstWeekday = new Date(year, monthIdx, 1).getDay();
-            const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+            const firstWeekday = new Date(viewYear, viewMonthIdx, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonthIdx + 1, 0).getDate();
             const daySet = new Set(
               scoped.map((r) => Number(r.date.slice(8, 10))).filter((d) => !Number.isNaN(d))
             );
@@ -304,9 +365,9 @@ export function PosterPage() {
 
             return (
               <div className="mt-4 border-t border-[#3E352F]/10 pt-3.5">
-                <div className="grid grid-cols-7 gap-y-1 text-center text-[10px]">
+                <div className="grid grid-cols-7 gap-y-1 text-center text-[11px]">
                   {weekdays.map((w, i) => (
-                    <span key={`${w}-${i}`} className="font-mono text-[9px] text-[#A89C90]">
+                    <span key={`${w}-${i}`} className="text-[10px] font-medium text-[#9A8E83]">
                       {w}
                     </span>
                   ))}
@@ -316,10 +377,10 @@ export function PosterPage() {
                     ) : (
                       <span
                         key={day}
-                        className={`mx-auto flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] ${
+                        className={`mx-auto flex h-5 w-5 items-center justify-center rounded-full text-[10px] tabular-nums ${
                           daySet.has(day)
                             ? 'bg-[#3E352F] font-semibold text-[#FAF7F2]'
-                            : 'text-[#8E8277]/65'
+                            : 'text-[#8E8277]/75'
                         }`}
                       >
                         {day}
@@ -332,14 +393,18 @@ export function PosterPage() {
           })()
         ) : (
           <div className="mt-4 border-t border-[#3E352F]/10 pt-3.5">
-            <p className="mb-2 font-mono text-[9px] tracking-[0.14em] text-[#9A8E83]">
+            <p className="mb-2 text-[10px] tracking-[0.14em] text-[#8E8277]">
               12-MONTH OVERVIEW
             </p>
             <div className="grid h-16 grid-cols-12 items-end gap-1">
               {yearMonths.map((m) => {
-                const pct = m.count > 0 ? Math.max(14, Math.round((m.count / maxMonthCount) * 100)) : 6;
+                const pct =
+                  m.count > 0 ? Math.max(14, Math.round((m.count / maxMonthCount) * 100)) : 6;
                 return (
-                  <div key={m.month} className="flex h-full flex-col items-center justify-end gap-1">
+                  <div
+                    key={m.month}
+                    className="flex h-full flex-col items-center justify-end gap-1"
+                  >
                     <div className="flex w-full flex-1 items-end">
                       <div
                         className={`w-full rounded-t-[3px] ${
@@ -348,7 +413,7 @@ export function PosterPage() {
                         style={{ height: `${pct}%` }}
                       />
                     </div>
-                    <span className="font-mono text-[8px] text-[#9A8E83]">{m.month}</span>
+                    <span className="text-[10px] tabular-nums text-[#8E8277]">{m.month}</span>
                   </div>
                 );
               })}
@@ -357,17 +422,17 @@ export function PosterPage() {
         )}
 
         {/* Magazine footer */}
-        <div className="mt-4 flex items-center justify-between border-t border-[#3E352F]/10 pt-3 font-mono text-[9px] tracking-[0.12em] text-[#8E8277]">
-          <span>COLLECTED WITH SipLog</span>
+        <div className="mt-4 flex items-center justify-between border-t border-[#3E352F]/10 pt-3 text-[10px] tracking-[0.1em] text-[#7F7368]">
+          <span>
+            COLLECTED WITH <span className="font-display italic">SipLog</span>
+          </span>
           <span>一杯一记</span>
         </div>
       </div>
 
-      {message && (
-        <p className="text-center text-xs font-medium text-cocoa">{message}</p>
-      )}
+      {message && <p className="text-center text-xs font-medium text-cocoa">{message}</p>}
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="mx-auto grid max-w-[360px] grid-cols-2 gap-2.5">
         <button
           type="button"
           disabled={exporting}

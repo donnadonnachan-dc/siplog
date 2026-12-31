@@ -128,7 +128,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-4 pb-24">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.2em] text-muted">PROFILE</p>
+        <p className="text-[11px] font-medium tracking-[0.18em] text-muted">PROFILE</p>
         <h1 className="mt-0.5 text-xl font-bold tracking-tight text-espresso">
           {APP_TEXT.profile.title}
         </h1>
@@ -137,7 +137,7 @@ export function ProfilePage() {
       {/* Poster Entry */}
       <Link
         to="/poster"
-        className="flex items-center justify-between rounded-[22px] border border-espresso/[0.06] bg-[#FAF2EA] p-4 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.16)] transition-transform active:scale-[0.99]"
+        className="flex items-center justify-between rounded-[22px] border border-espresso/[0.06] bg-surface p-4 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.16)] transition-transform active:scale-[0.99]"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card text-espresso shadow-sm">
@@ -156,7 +156,7 @@ export function ProfilePage() {
         <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FAF2EA] text-espresso">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-espresso">
                 <Smartphone className="h-4 w-4" />
               </div>
               <div>
@@ -186,7 +186,7 @@ export function ProfilePage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              <p className="font-mono text-[10px] tracking-[0.18em] text-red-600">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-red-600">
                 IMPORTANT · 数据安全提示
               </p>
               <h3 className="mt-1 text-base font-bold text-espresso">
@@ -199,7 +199,7 @@ export function ProfilePage() {
             </div>
 
             <div className="space-y-2.5 text-xs">
-              <div className="rounded-2xl border border-espresso/10 bg-[#FAF2EA] p-3">
+              <div className="rounded-2xl border border-espresso/10 bg-surface p-3">
                 <p className="font-semibold text-espresso">第 1 步 · 先导出 ZIP 备份</p>
                 <p className="mt-0.5 text-[11px] text-muted">
                   当前共有 {totalRecords} 杯记录，点击下方按钮保存到手机文件。
@@ -260,7 +260,7 @@ export function ProfilePage() {
         <h2 className="text-xs font-semibold tracking-wide text-espresso">
           {APP_TEXT.profile.backupTitle}
         </h2>
-        <p className="mt-2 rounded-xl bg-[#FAF2EA] px-3 py-2 text-[11px] text-espresso/80">
+        <p className="mt-2 rounded-xl bg-surface px-3 py-2 text-[11px] text-espresso/85">
           {backupBannerText}
         </p>
 
@@ -325,7 +325,7 @@ export function ProfilePage() {
                 onClick={() => handleSelectTheme(t.id)}
                 className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                   active
-                    ? 'border-espresso/40 bg-[#FAF2EA]'
+                    ? 'border-espresso/40 bg-surface'
                     : 'border-espresso/[0.06] bg-card hover:bg-paper/60'
                 }`}
               >
@@ -334,7 +334,7 @@ export function ProfilePage() {
                     <span className="text-xs font-semibold text-espresso">{t.name}</span>
                     {active && <Check className="h-3 w-3 text-espresso" />}
                   </div>
-                  <p className="text-[10px] text-muted">{t.desc}</p>
+                  <p className="text-[11px] text-muted">{t.desc}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   {t.swatches.map((hex) => (
@@ -359,7 +359,7 @@ export function ProfilePage() {
         <div className="mt-2 divide-y divide-espresso/[0.06] text-xs">
           <div className="flex items-center justify-between py-2.5">
             <span className="text-muted">{APP_TEXT.profile.currency}</span>
-            <span className="font-mono font-medium text-espresso">CNY (¥)</span>
+            <span className="font-medium tabular-nums text-espresso">CNY (¥)</span>
           </div>
           <div className="flex items-center justify-between py-2.5">
             <span className="text-muted">{APP_TEXT.profile.language}</span>

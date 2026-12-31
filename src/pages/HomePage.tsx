@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
@@ -22,6 +22,12 @@ function getDynamicGreeting(): string {
 }
 
 export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonthIdx = now.getMonth();
+
+  const [viewYear, setViewYear] = useState(currentYear);
+  const [viewMonthIdx, setViewMonthIdx] = useState(currentMonthIdx);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const records = useLiveQuery(
@@ -30,17 +36,22 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
     []
   );
 
-  const now = new Date();
-  const year = now.getFullYear();
-  const monthIdx = now.getMonth();
-  const monthNum = monthIdx + 1;
-  const monthPrefix = `${year}-${String(monthNum).padStart(2, '0')}`;
+  const isCurrentMonth = viewYear === currentYear && viewMonthIdx === currentMonthIdx;
+  const monthNum = viewMonthIdx + 1;
+  const monthPrefix = `${viewYear}-${String(monthNum).padStart(2, '0')}`;
+
+  const shiftMonth = (delta: number) => {
+    const next = new Date(viewYear, viewMonthIdx + delta, 1);
+    setViewYear(next.getFullYear());
+    setViewMonthIdx(next.getMonth());
+    setSelectedDay(null);
+  };
 
   const monthRecords = records.filter((r) => r.date.startsWith(monthPrefix));
   const totalCups = records.length;
   const totalBrands = new Set(records.map((r) => r.brandId).filter(Boolean)).size;
 
-  // Monthly preferences
+  // Monthly preferences for the viewed month
   const drinkFreq = new Map<string, number>();
   const brandFreq = new Map<string, { name: string; count: number }>();
   monthRecords.forEach((r) => {
@@ -57,8 +68,8 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
   const topBrand = [...brandFreq.values()].sort((a, b) => b.count - a.count)[0]?.name;
 
   // Monthly calendar data: support MULTIPLE drinks per day
-  const firstWeekday = new Date(year, monthIdx, 1).getDay();
-  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const firstWeekday = new Date(viewYear, viewMonthIdx, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonthIdx + 1, 0).getDate();
   const dayRecordMap = new Map<number, DrinkRecord[]>();
   monthRecords.forEach((r) => {
     const day = Number(r.date.slice(8, 10));
@@ -89,7 +100,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
       {/* Minimal header with time-based living greeting */}
       <header className="flex items-end justify-between pt-1">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.2em] text-muted">SIPLOG</p>
+          <p className="font-display text-xs italic tracking-[0.12em] text-muted">SipLog</p>
           <h1 className="mt-0.5 text-lg font-bold tracking-tight text-espresso">
             {getDynamicGreeting()}
           </h1>
@@ -97,7 +108,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         <button
           type="button"
           onClick={onAddClick}
-          className="inline-flex items-center gap-1 rounded-full bg-espresso px-3.5 py-1.5 text-[11px] font-medium text-white transition-transform active:scale-95"
+          className="inline-flex items-center gap-1 rounded-full bg-espresso px-3.5 py-1.5 text-xs font-medium text-white transition-transform active:scale-95"
         >
           <Plus className="h-3.5 w-3.5" />
           记一杯
@@ -118,8 +129,8 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
               className="h-44 w-full rounded-none object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent px-4 pb-3 pt-8 text-white">
-              <p className="font-mono text-[9px] tracking-[0.18em] text-white/80">
-                LATEST · {latestWithPhoto.date.replace(/-/g, '.')}
+              <p className="text-[11px] tracking-[0.12em] tabular-nums text-white/85">
+                最近实拍 · {latestWithPhoto.date.replace(/-/g, '.')}
               </p>
               <p className="truncate text-sm font-semibold">
                 {latestWithPhoto.drinkName}
@@ -131,9 +142,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
           <div className="flex items-center justify-between px-5 py-5">
             <div>
               <p className="text-sm font-semibold text-espresso">记录你的第一杯</p>
-              <p className="mt-1 text-[11px] text-muted">
-                拍下的饮品会自动出现在这里
-              </p>
+              <p className="mt-1 text-xs text-muted">拍下的饮品会自动出现在这里</p>
             </div>
             <img
               src="./illustrations/coffee.jpg"
@@ -149,63 +158,101 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         <h2 className="text-xs font-semibold tracking-wide text-espresso">我的饮品记录</h2>
         <div className="mt-3 grid grid-cols-3 divide-x divide-espresso/[0.08] text-center">
           <div>
-            <p className="font-mono text-2xl font-bold text-espresso">{totalCups}</p>
+            <p className="font-display text-2xl tabular-nums text-espresso">{totalCups}</p>
             <p className="mt-0.5 text-[11px] text-muted">总杯数</p>
           </div>
           <div>
-            <p className="font-mono text-2xl font-bold text-espresso">{monthRecords.length}</p>
-            <p className="mt-0.5 text-[11px] text-muted">本月</p>
+            <p className="font-display text-2xl tabular-nums text-espresso">
+              {monthRecords.length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted">
+              {isCurrentMonth ? '本月' : `${monthNum}月`}
+            </p>
           </div>
           <div>
-            <p className="font-mono text-2xl font-bold text-espresso">{totalBrands}</p>
+            <p className="font-display text-2xl tabular-nums text-espresso">{totalBrands}</p>
             <p className="mt-0.5 text-[11px] text-muted">品牌</p>
           </div>
         </div>
       </section>
 
       {/* Monthly Preference Card */}
-      <section className="rounded-[22px] border border-espresso/[0.06] bg-[#FAF2EA] px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.2)]">
-        <p className="text-xs font-semibold tracking-wide text-espresso">本月偏好</p>
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-surface px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.16)]">
+        <p className="text-xs font-semibold tracking-wide text-espresso">
+          {isCurrentMonth ? '本月偏好' : `${monthNum}月偏好`}
+        </p>
         <div className="mt-2.5 flex items-center gap-3.5">
           <img
             src="./illustrations/milk_tea.jpg"
             alt=""
-            className="h-12 w-12 shrink-0 rounded-xl border border-white/80 object-cover shadow-sm"
+            className="h-12 w-12 shrink-0 rounded-xl border border-card/80 object-cover shadow-sm"
           />
           <div className="min-w-0 space-y-1 text-xs text-espresso/90">
             <p className="truncate">
               <span className="text-muted">最常喝：</span>
-              <span className="font-semibold">{topDrink || '暂无记录'}</span>
+              <span className="font-semibold">{topDrink || '等待你的下一杯'}</span>
             </p>
             <p className="truncate">
               <span className="text-muted">最爱品牌：</span>
-              <span className="font-semibold">{topBrand || '暂无记录'}</span>
+              <span className="font-semibold">{topBrand || '等待你的下一杯'}</span>
             </p>
           </div>
         </div>
       </section>
 
-      {/* Monthly Drink Calendar View (supports multiple drinks per day) */}
+      {/* Monthly Drink Calendar View with Month Switcher */}
       <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-4 py-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.18)]">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-xs font-semibold tracking-wide text-espresso">
-            {year}年{monthNum}月 · 饮品日历
-          </h2>
-          <span className="font-mono text-[10px] text-muted">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              aria-label="上个月"
+              className="rounded-full p-1 text-muted transition-colors hover:bg-surface active:scale-90"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <h2 className="text-xs font-semibold tracking-wide tabular-nums text-espresso">
+              {viewYear}年{monthNum}月
+            </h2>
+            <button
+              type="button"
+              onClick={() => shiftMonth(1)}
+              disabled={isCurrentMonth}
+              aria-label="下个月"
+              className="rounded-full p-1 text-muted transition-colors hover:bg-surface active:scale-90 disabled:opacity-30"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            {!isCurrentMonth && (
+              <button
+                type="button"
+                onClick={() => {
+                  setViewYear(currentYear);
+                  setViewMonthIdx(currentMonthIdx);
+                  setSelectedDay(null);
+                }}
+                className="ml-1 rounded-full bg-surface px-2 py-0.5 text-[11px] font-medium text-cocoa"
+              >
+                回本月
+              </button>
+            )}
+          </div>
+          <span className="text-[11px] tabular-nums text-muted">
             已喝 {loggedDaysCount} 天 · {monthRecords.length} 杯
           </span>
         </div>
 
         <div className="mt-3 grid grid-cols-7 gap-y-2 text-center">
           {WEEKDAYS.map((w) => (
-            <span key={w} className="text-[10px] font-medium text-muted/80">
+            <span key={w} className="text-[11px] font-medium text-muted">
               {w}
             </span>
           ))}
           {calendarCells.map((day, idx) => {
             if (day === null) return <span key={`empty-${idx}`} />;
             const dayDrinks = dayRecordMap.get(day);
-            const isToday = day === now.getDate();
+            const isToday = isCurrentMonth && day === now.getDate();
 
             return dayDrinks && dayDrinks.length > 0 ? (
               <button
@@ -213,11 +260,11 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
                 type="button"
                 onClick={() => handleDayClick(day, dayDrinks)}
                 aria-label={`${monthNum}月${day}日 ${dayDrinks.length} 杯`}
-                className="relative mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-espresso font-mono text-[11px] font-bold text-white shadow-sm transition-transform active:scale-90"
+                className="relative mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-espresso text-[11px] font-bold tabular-nums text-white shadow-sm transition-transform active:scale-90"
               >
                 {day}
                 {dayDrinks.length > 1 && (
-                  <span className="absolute -right-1 -top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-cocoa px-1 font-mono text-[8px] font-bold text-white ring-1 ring-card">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cocoa px-1 text-[10px] font-bold tabular-nums text-white ring-1 ring-card">
                     {dayDrinks.length}
                   </span>
                 )}
@@ -225,10 +272,10 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
             ) : (
               <span
                 key={day}
-                className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] ${
+                className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-[11px] tabular-nums ${
                   isToday
-                    ? 'border border-espresso/35 font-semibold text-espresso'
-                    : 'text-muted/75'
+                    ? 'border border-espresso/40 font-semibold text-espresso'
+                    : 'text-muted'
                 }`}
               >
                 {day}
@@ -250,8 +297,9 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-mono text-[10px] tracking-[0.18em] text-muted">
-                  {year}.{String(monthNum).padStart(2, '0')}.{String(selectedDay).padStart(2, '0')}
+                <p className="text-[11px] tracking-[0.14em] tabular-nums text-muted">
+                  {viewYear}.{String(monthNum).padStart(2, '0')}.
+                  {String(selectedDay).padStart(2, '0')}
                 </p>
                 <h3 className="text-sm font-bold text-espresso">
                   这一天喝了 {selectedDayDrinks.length} 杯
@@ -295,7 +343,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
                       </p>
                     </div>
                     {typeof drink.priceMinor === 'number' && (
-                      <span className="shrink-0 font-mono text-xs font-medium text-cocoa">
+                      <span className="shrink-0 text-xs font-medium tabular-nums text-cocoa">
                         {formatPriceMinor(drink.priceMinor, drink.currency)}
                       </span>
                     )}

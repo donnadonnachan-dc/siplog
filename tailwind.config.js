@@ -6,6 +6,7 @@ export default {
       colors: {
         paper: 'rgb(var(--c-paper) / <alpha-value>)',
         card: 'rgb(var(--c-card) / <alpha-value>)',
+        surface: 'rgb(var(--c-surface) / <alpha-value>)',
         espresso: 'rgb(var(--c-espresso) / <alpha-value>)',
         cocoa: 'rgb(var(--c-cocoa) / <alpha-value>)',
         latte: 'rgb(var(--c-latte) / <alpha-value>)',
@@ -24,6 +25,7 @@ export default {
           '"Microsoft YaHei"',
           'sans-serif',
         ],
+        display: ['"DM Serif Display"', 'Georgia', 'serif'],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       boxShadow: {
