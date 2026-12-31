@@ -87,15 +87,28 @@ export function StatisticsPage() {
 
   // Trend bar chart: 6 months ending at the selected month
   const monthlyTrend = useMemo(() => {
-    const items: { label: string; count: number }[] = [];
+    const items: { label: string; year: number; monthIdx: number; count: number }[] = [];
     for (let i = 5; i >= 0; i -= 1) {
       const d = new Date(viewYear, viewMonthIdx - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const count = records.filter((r) => r.date.startsWith(key)).length;
-      items.push({ label: `${d.getMonth() + 1}月`, count });
+      items.push({
+        label: `${d.getMonth() + 1}月`,
+        year: d.getFullYear(),
+        monthIdx: d.getMonth(),
+        count,
+      });
     }
     return items;
   }, [records, viewYear, viewMonthIdx]);
+
+  const handleMonthPick = (value: string) => {
+    if (!value) return;
+    const [y, m] = value.split('-').map(Number);
+    if (!y || !m) return;
+    setViewYear(y);
+    setViewMonthIdx(m - 1);
+  };
 
   const maxTrend = Math.max(1, ...monthlyTrend.map((m) => m.count));
 
@@ -140,9 +153,23 @@ export function StatisticsPage() {
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="text-xs font-semibold tracking-wide tabular-nums text-espresso">
-          {scope === 'monthly' ? `${viewYear}年${monthNum}月` : `${viewYear}年度`}
-        </span>
+        {scope === 'monthly' ? (
+          <label className="relative cursor-pointer rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-espresso transition-colors hover:bg-surface">
+            {viewYear}年{monthNum}月
+            <input
+              type="month"
+              value={monthPrefix}
+              max={`${currentYear}-${String(currentMonthIdx + 1).padStart(2, '0')}`}
+              onChange={(e) => handleMonthPick(e.target.value)}
+              aria-label="选择月份"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            />
+          </label>
+        ) : (
+          <span className="text-xs font-semibold tracking-wide tabular-nums text-espresso">
+            {viewYear}年度
+          </span>
+        )}
         <button
           type="button"
           onClick={() => shiftPeriod(1)}
@@ -219,9 +246,16 @@ export function StatisticsPage() {
                 const pct = m.count > 0 ? Math.max(12, Math.round((m.count / maxTrend) * 100)) : 5;
                 const isSelectedMonth = idx === monthlyTrend.length - 1;
                 return (
-                  <div
-                    key={`${m.label}-${idx}`}
-                    className="flex h-full flex-col items-center justify-end gap-1.5"
+                  <button
+                    key={`${m.year}-${m.monthIdx}`}
+                    type="button"
+                    onClick={() => {
+                      setScope('monthly');
+                      setViewYear(m.year);
+                      setViewMonthIdx(m.monthIdx);
+                    }}
+                    aria-label={`跳转到 ${m.year}年${m.label}`}
+                    className="flex h-full flex-col items-center justify-end gap-1.5 active:scale-95"
                   >
                     <span className="text-[11px] tabular-nums text-muted">
                       {m.count > 0 ? m.count : ''}
@@ -241,7 +275,7 @@ export function StatisticsPage() {
                     >
                       {m.label}
                     </span>
-                  </div>
+                  </button>
                 );
               })}
             </div>
