@@ -1,9 +1,17 @@
-import { Calendar, Download, Edit3, Heart, Share2, Sparkles, X } from 'lucide-react';
+import { Calendar, Download, Edit3, Heart, Share2, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
 import { shareOrDownloadPng } from '../utils/share';
-import { CARD_TEMPLATES, type CardTemplateId } from './cardTemplates';
+import {
+  CARD_PAPERS,
+  CARD_STAMPS,
+  CARD_TEMPLATES,
+  loadCardConfig,
+  saveCardConfig,
+  type CardCustomConfig,
+  type CardTemplateId,
+} from './cardTemplates';
 import { DrinkPhotoImg } from './DrinkPhotoImg';
 
 interface DrinkPosterModalProps {
@@ -23,16 +31,29 @@ function getWeekdayLabel(dateStr: string): string {
 export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [template, setTemplate] = useState<CardTemplateId>('scrapbook');
+  const [config, setConfig] = useState<CardCustomConfig>(() => loadCardConfig());
+  const [showCustomize, setShowCustomize] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [tip, setTip] = useState<string | null>(null);
 
   if (!drink) return null;
+
+  const updateConfig = (patch: Partial<CardCustomConfig>) => {
+    setConfig((prev) => {
+      const next = { ...prev, ...patch };
+      saveCardConfig(next);
+      return next;
+    });
+  };
 
   const meta = CATEGORY_META[drink.category];
   const dateDot = drink.date.replace(/-/g, '.');
   const weekday = getWeekdayLabel(drink.date);
   const noPadded = String(drink.collectionNo).padStart(3, '0');
   const noteText = drink.note?.trim() || '把今天的这一杯，留成温柔的回忆。';
+  const paperBg = CARD_PAPERS.find((p) => p.id === config.paperId)?.bg || undefined;
+  const hasStamp = config.stamp !== '无';
+  const showPrice = config.showPrice && typeof drink.priceMinor === 'number';
 
   const handleExport = async () => {
     if (!cardRef.current) return;
@@ -79,13 +100,19 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
     }
   };
 
+  const stampBadge = hasStamp ? (
+    <span className="pointer-events-none absolute right-4 top-4 z-10 -rotate-6 rounded-full border border-[#3E352F]/25 bg-white/80 px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.14em] text-[#514237] backdrop-blur-sm">
+      {config.stamp}
+    </span>
+  ) : null;
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#3E352F]/55 px-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#3E352F]/55 px-4 py-6 backdrop-blur-[4px]"
       onClick={onClose}
     >
       <div
-        className="animate-pop-in w-full max-w-[350px] space-y-3"
+        className="animate-pop-in my-auto w-full max-w-[350px] space-y-3"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top external actions */}
@@ -112,8 +139,10 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
         {template === 'blank' && (
           <div
             ref={cardRef}
-            className="overflow-hidden rounded-[22px] bg-white p-4 text-[#2A2420] shadow-2xl"
+            style={paperBg ? { backgroundColor: paperBg } : undefined}
+            className="relative overflow-hidden rounded-[22px] bg-white p-4 text-[#2A2420] shadow-2xl"
           >
+            {stampBadge}
             <div className="overflow-hidden rounded-xl bg-[#F5F2EE]">
               <DrinkPhotoImg
                 photoId={drink.photoId}
@@ -127,18 +156,24 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 <h3 className="truncate text-base font-semibold text-[#2A2420]">
                   {drink.drinkName}
                 </h3>
-                {typeof drink.priceMinor === 'number' && (
-                  <span className="shrink-0 font-mono text-xs text-[#6E6258]">
-                    {formatPriceMinor(drink.priceMinor, drink.currency)}
+                {showPrice && (
+                  <span className="shrink-0 text-xs tabular-nums text-[#6E6258]">
+                    {formatPriceMinor(drink.priceMinor!, drink.currency)}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[11px] text-[#8E8277]">
-                {drink.brandName ? `${drink.brandName} · ` : ''}
-                {dateDot}
-                {drink.tags.length > 0 ? ` · ${drink.tags.join(' / ')}` : ''}
-              </p>
-              {drink.note?.trim() && (
+              {(drink.brandName || config.showDate || (config.showTags && drink.tags.length > 0)) && (
+                <p className="mt-0.5 text-[11px] text-[#8E8277]">
+                  {[
+                    drink.brandName || null,
+                    config.showDate ? dateDot : null,
+                    config.showTags && drink.tags.length > 0 ? drink.tags.join(' / ') : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
+              {config.showNote && drink.note?.trim() && (
                 <p className="mt-2 text-xs leading-relaxed text-[#514237]">
                   {drink.note.trim()}
                 </p>
@@ -153,6 +188,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
             ref={cardRef}
             className="relative overflow-hidden rounded-[26px] border border-[#E5D7C8] bg-[#FAF4EA] px-5 pb-5 pt-6 text-[#514237] shadow-[0_24px_48px_-20px_rgba(58,44,34,0.38)]"
             style={{
+              backgroundColor: paperBg || '#FAF4EA',
               backgroundImage:
                 'radial-gradient(rgba(140, 94, 60, 0.055) 1px, transparent 1px)',
               backgroundSize: '18px 18px',
@@ -187,10 +223,17 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 </p>
               </div>
               <div className="text-right text-[11px] leading-relaxed tracking-wider tabular-nums text-[#8E7B6B]">
-                <p className="border-b border-[#514237]/15 pb-0.5 font-semibold text-[#6E5B4C]">
-                  No.{noPadded}
-                </p>
-                <p className="pt-0.5">{dateDot}</p>
+                {config.showNo && (
+                  <p className="border-b border-[#514237]/15 pb-0.5 font-semibold text-[#6E5B4C]">
+                    No.{noPadded}
+                  </p>
+                )}
+                {config.showDate && <p className="pt-0.5">{dateDot}</p>}
+                {hasStamp && (
+                  <p className="mt-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#A87A76]">
+                    {config.stamp}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -224,9 +267,9 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                   <p className="pl-2 text-[11px] font-medium text-[#7A6656]">
                     {drink.brandName || '自制 / 其他'}
                   </p>
-                  {typeof drink.priceMinor === 'number' && (
+                  {showPrice && (
                     <p className="pl-2 text-sm font-bold tabular-nums text-[#4D3B2E]">
-                      {formatPriceMinor(drink.priceMinor, drink.currency)}
+                      {formatPriceMinor(drink.priceMinor!, drink.currency)}
                     </p>
                   )}
                 </div>
@@ -237,34 +280,42 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
               </div>
             </div>
 
-            <div className="mt-7 flex items-center justify-center">
-              <div className="inline-flex items-center gap-2.5 rounded-full bg-[#EFE6DA] px-4 py-1.5 text-[11px] font-medium text-[#6B5849]">
-                <span>{meta.label}</span>
-                <span className="h-2.5 w-px bg-[#6B5849]/25" />
-                <span className="inline-flex items-center gap-1">
-                  <Heart className="h-3 w-3 text-[#C98B8B]" />
-                  {drink.tags[0] || '收藏卡'}
-                </span>
-                <span className="h-2.5 w-px bg-[#6B5849]/25" />
-                <span>{drink.brandName ? '探店' : '日常'}</span>
+            {config.showTags && (
+              <div className="mt-7 flex items-center justify-center">
+                <div className="inline-flex items-center gap-2.5 rounded-full bg-[#EFE6DA] px-4 py-1.5 text-[11px] font-medium text-[#6B5849]">
+                  <span>{meta.label}</span>
+                  <span className="h-2.5 w-px bg-[#6B5849]/25" />
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="h-3 w-3 text-[#C98B8B]" />
+                    {drink.tags[0] || '收藏卡'}
+                  </span>
+                  <span className="h-2.5 w-px bg-[#6B5849]/25" />
+                  <span>{drink.brandName ? '探店' : '日常'}</span>
+                </div>
               </div>
-            </div>
+            )}
 
-            <div className="mt-4 text-center">
-              <div className="inline-block">
-                <p className="text-[15px] font-medium tracking-wide text-[#4D3B2E]">
-                  {noteText}
-                </p>
-                <div className="mx-auto mt-1 h-[3px] w-3/4 rounded-full bg-[#EFC9C5]/75" />
+            {config.showNote && (
+              <div className={`${config.showTags ? 'mt-4' : 'mt-7'} text-center`}>
+                <div className="inline-block">
+                  <p className="text-[15px] font-medium tracking-wide text-[#4D3B2E]">
+                    {noteText}
+                  </p>
+                  <div className="mx-auto mt-1 h-[3px] w-3/4 rounded-full bg-[#EFC9C5]/75" />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="relative mt-5 flex items-center justify-center gap-4 border-t border-[#514237]/10 pt-3 text-[11px] text-[#7F6D5E]">
-              <span className="inline-flex items-center gap-1 font-mono">
-                <Calendar className="h-3 w-3" />
-                {dateDot} {weekday}
-              </span>
-              <span className="h-3 w-px bg-[#514237]/15" />
+              {config.showDate && (
+                <>
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    <Calendar className="h-3 w-3" />
+                    {dateDot} {weekday}
+                  </span>
+                  <span className="h-3 w-px bg-[#514237]/15" />
+                </>
+              )}
               <span className="relative font-medium tracking-[0.14em] text-[#5A4537]">
                 一杯一记
                 <span
@@ -280,11 +331,16 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
         {template === 'magazine' && (
           <div
             ref={cardRef}
-            className="rounded-[24px] border border-[#3E352F]/10 bg-[#FAF7F2] px-5 py-6 text-[#3E352F] shadow-2xl"
+            style={paperBg ? { backgroundColor: paperBg } : undefined}
+            className="relative rounded-[24px] border border-[#3E352F]/10 bg-[#FAF7F2] px-5 py-6 text-[#3E352F] shadow-2xl"
           >
-            <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em] text-[#8E8277]">
-              <span>SipLog · NO.{noPadded}</span>
-              <span>{dateDot}</span>
+            {stampBadge}
+            <div className="flex items-center justify-between text-[11px] tracking-[0.14em] tabular-nums text-[#8E8277]">
+              <span>
+                <span className="font-display italic">SipLog</span>
+                {config.showNo ? ` · NO.${noPadded}` : ''}
+              </span>
+              {config.showDate && <span>{dateDot}</span>}
             </div>
             <div className="mt-3 overflow-hidden rounded-2xl bg-[#EFE9E0]">
               <DrinkPhotoImg
@@ -301,19 +357,23 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 </h3>
                 <p className="mt-0.5 truncate text-xs text-[#8E8277]">
                   {drink.brandName || '自制 / 其他'} · {meta.label}
-                  {drink.tags.length > 0 ? ` · ${drink.tags.slice(0, 2).join(' ')}` : ''}
+                  {config.showTags && drink.tags.length > 0
+                    ? ` · ${drink.tags.slice(0, 2).join(' ')}`
+                    : ''}
                 </p>
               </div>
-              {typeof drink.priceMinor === 'number' && (
-                <span className="shrink-0 font-mono text-sm font-semibold text-[#3E352F]">
-                  {formatPriceMinor(drink.priceMinor, drink.currency)}
+              {showPrice && (
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-[#3E352F]">
+                  {formatPriceMinor(drink.priceMinor!, drink.currency)}
                 </span>
               )}
             </div>
-            <p className="mt-3 border-t border-[#3E352F]/10 pt-3 text-xs leading-relaxed text-[#514237]/90">
-              “{noteText}”
-            </p>
-            <div className="mt-4 flex items-center justify-between border-t border-[#3E352F]/10 pt-2.5 font-mono text-[9px] tracking-[0.14em] text-[#9A8E83]">
+            {config.showNote && (
+              <p className="mt-3 border-t border-[#3E352F]/10 pt-3 text-xs leading-relaxed text-[#514237]/90">
+                “{noteText}”
+              </p>
+            )}
+            <div className="mt-4 flex items-center justify-between border-t border-[#3E352F]/10 pt-2.5 text-[10px] tracking-[0.14em] text-[#9A8E83]">
               <span>A LITTLE MOMENT</span>
               <span>一杯一记</span>
             </div>
@@ -324,11 +384,13 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
         {template === 'ticket' && (
           <div
             ref={cardRef}
+            style={paperBg ? { backgroundColor: paperBg } : undefined}
             className="relative overflow-hidden rounded-xl border-2 border-double border-[#A59275] bg-[#F3ECD8] px-5 py-5 text-[#3E2F23] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-dashed border-[#A59275] pb-2.5 font-mono text-[10px] tracking-[0.14em]">
+            {stampBadge}
+            <div className="flex items-center justify-between border-b border-dashed border-[#A59275] pb-2.5 text-[11px] tracking-[0.14em] tabular-nums">
               <span className="font-bold text-[#A84A3B]">SIP LOG · TICKET</span>
-              <span>NO.{noPadded}</span>
+              {config.showNo && <span>NO.{noPadded}</span>}
             </div>
 
             <div className="mt-3.5 overflow-hidden rounded-md border border-[#CBB994] bg-white p-1.5">
@@ -351,25 +413,27 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
 
             <div className="my-3.5 border-t border-dashed border-[#A59275]" />
 
-            <div className="flex items-center justify-between font-mono text-[11px] text-[#5C4B3B]">
-              <span>
-                {dateDot} {weekday}
-              </span>
-              {typeof drink.priceMinor === 'number' && (
-                <span className="font-bold text-[#A84A3B]">
-                  {formatPriceMinor(drink.priceMinor, drink.currency)}
-                </span>
-              )}
-            </div>
+            {(config.showDate || showPrice) && (
+              <div className="flex items-center justify-between text-[11px] tabular-nums text-[#5C4B3B]">
+                <span>{config.showDate ? `${dateDot} ${weekday}` : ''}</span>
+                {showPrice && (
+                  <span className="font-bold text-[#A84A3B]">
+                    {formatPriceMinor(drink.priceMinor!, drink.currency)}
+                  </span>
+                )}
+              </div>
+            )}
 
-            <p className="mt-2.5 text-center text-[11px] italic text-[#6E5C49]">
-              {noteText}
-            </p>
+            {config.showNote && (
+              <p className="mt-2.5 text-center text-[11px] italic text-[#6E5C49]">
+                {noteText}
+              </p>
+            )}
           </div>
         )}
 
-        {/* Template Switcher Pills */}
-        <div className="flex items-center justify-center gap-2 pt-0.5">
+        {/* Template Switcher Pills + Customize Toggle */}
+        <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
           {CARD_TEMPLATES.map((t) => {
             const active = template === t.id;
             return (
@@ -377,7 +441,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 key={t.id}
                 type="button"
                 onClick={() => setTemplate(t.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium transition-all ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
                   active
                     ? 'bg-[#FAF4EA] text-[#3E352F] shadow-sm'
                     : 'bg-white/20 text-white/90 hover:bg-white/30'
@@ -391,7 +455,100 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setShowCustomize((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
+              showCustomize
+                ? 'bg-[#3E352F] text-white'
+                : 'bg-white/20 text-white/90 hover:bg-white/30'
+            }`}
+          >
+            <SlidersHorizontal className="h-3 w-3" />
+            定制
+          </button>
         </div>
+
+        {/* Collapsible Lightweight Customization Panel */}
+        {showCustomize && (
+          <div className="space-y-2.5 rounded-2xl bg-[#FAF4EA]/95 p-3 text-[#3E352F] shadow-lg backdrop-blur-sm">
+            {/* Paper Color */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="shrink-0 text-[11px] font-medium text-[#7A6A5D]">纸色</span>
+              <div className="flex items-center gap-1.5">
+                {CARD_PAPERS.map((p) => {
+                  const active = config.paperId === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => updateConfig({ paperId: p.id })}
+                      title={p.name}
+                      aria-label={p.name}
+                      className={`h-5 w-5 rounded-full border transition-transform ${
+                        active ? 'scale-110 border-[#3E352F] ring-1 ring-[#3E352F]/30' : 'border-black/15'
+                      }`}
+                      style={{ backgroundColor: p.bg || '#EFE8DE' }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Element Toggles */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  ['showPrice', '价格'],
+                  ['showDate', '日期'],
+                  ['showTags', '标签'],
+                  ['showNote', '随笔'],
+                  ['showNo', '编号'],
+                ] as const
+              ).map(([key, label]) => {
+                const active = config[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => updateConfig({ [key]: !active })}
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                      active
+                        ? 'bg-[#3E352F] text-white'
+                        : 'border border-[#3E352F]/15 bg-white text-[#7A6A5D]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Stamp Selector */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="shrink-0 text-[11px] font-medium text-[#7A6A5D]">印章</span>
+              <div className="flex flex-wrap justify-end gap-1">
+                {CARD_STAMPS.map((st) => {
+                  const active = config.stamp === st;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => updateConfig({ stamp: st })}
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wider transition-colors ${
+                        active
+                          ? 'bg-[#3E352F] text-white'
+                          : 'border border-[#3E352F]/15 bg-white text-[#7A6A5D]'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         {tip && <p className="text-center text-xs font-medium text-white">{tip}</p>}
 
