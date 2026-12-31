@@ -1,15 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRight, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { DrinkCard } from '../components/DrinkCard';
+import { Heart } from 'lucide-react';
 import { db } from '../db/database';
-import { APP_TEXT } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
 
 interface HomePageProps {
   onAddClick: () => void;
   onEditDrink: (drink: DrinkRecord) => void;
 }
+
+const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
   const records = useLiveQuery(
@@ -19,120 +18,166 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
   );
 
   const now = new Date();
-  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const year = now.getFullYear();
+  const monthIdx = now.getMonth();
+  const monthNum = monthIdx + 1;
+  const monthPrefix = `${year}-${String(monthNum).padStart(2, '0')}`;
+
   const monthRecords = records.filter((r) => r.date.startsWith(monthPrefix));
-  const teaCount = monthRecords.filter(
-    (r) => r.category === 'milk_tea' || r.category === 'fruit_tea'
-  ).length;
-  const coffeeCount = monthRecords.filter((r) => r.category === 'coffee').length;
-  const brandCount = new Set(monthRecords.map((r) => r.brandId).filter(Boolean)).size;
-  const recent = records.slice(0, 4);
+  const totalCups = records.length;
+  const totalBrands = new Set(records.map((r) => r.brandId).filter(Boolean)).size;
+
+  // Monthly preferences
+  const drinkFreq = new Map<string, number>();
+  const brandFreq = new Map<string, { name: string; count: number }>();
+  monthRecords.forEach((r) => {
+    drinkFreq.set(r.drinkName, (drinkFreq.get(r.drinkName) ?? 0) + 1);
+    if (r.brandId && r.brandName) {
+      const prev = brandFreq.get(r.brandId);
+      brandFreq.set(r.brandId, {
+        name: r.brandName,
+        count: (prev?.count ?? 0) + 1,
+      });
+    }
+  });
+  const topDrink = [...drinkFreq.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const topBrand = [...brandFreq.values()].sort((a, b) => b.count - a.count)[0]?.name;
+
+  // Monthly calendar data: map day number -> first drink record on that day
+  const firstWeekday = new Date(year, monthIdx, 1).getDay();
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const dayRecordMap = new Map<number, DrinkRecord>();
+  monthRecords.forEach((r) => {
+    const day = Number(r.date.slice(8, 10));
+    if (!Number.isNaN(day) && !dayRecordMap.has(day)) {
+      dayRecordMap.set(day, r);
+    }
+  });
+  const calendarCells: (number | null)[] = [
+    ...Array.from({ length: firstWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
+  const loggedDaysCount = dayRecordMap.size;
 
   return (
-    <div className="space-y-6 pb-24">
-      <header className="flex items-start justify-between">
-        <div>
-          <p className="text-xs font-medium tracking-wider text-latte">{APP_TEXT.tagline}</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-espresso">
-            {APP_TEXT.brand}
-          </h1>
-          <p className="mt-1 text-sm text-muted">{APP_TEXT.home.greeting}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onAddClick}
-          className="inline-flex items-center gap-1 rounded-full border border-milk bg-card px-3.5 py-2 text-xs font-semibold text-cocoa shadow-card active:scale-95"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          {APP_TEXT.home.quickAdd}
-        </button>
+    <div className="space-y-4 pb-24">
+      {/* Centered minimal brand title */}
+      <header className="pt-1 text-center">
+        <h1 className="font-serif text-xl font-bold tracking-wide text-espresso">SipLog</h1>
       </header>
 
-      {/* Monthly Overview Card */}
-      <section className="relative rounded-3xl border border-milk bg-card p-5 shadow-card">
-        <div className="tape-strip" aria-hidden="true" />
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-muted">
-              {APP_TEXT.home.monthSummary} · {now.getFullYear()}年{now.getMonth() + 1}月
-            </p>
-            <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="font-mono text-4xl font-extrabold text-cocoa">
-                {monthRecords.length}
-              </span>
-              <span className="text-sm font-medium text-muted">杯</span>
-            </div>
-          </div>
-          <Link
-            to="/poster"
-            className="rounded-2xl bg-blush/50 px-3.5 py-2 text-xs font-semibold text-espresso transition-transform active:scale-95"
+      {/* Cozy Hero Banner */}
+      <section className="relative overflow-hidden rounded-[24px] bg-[#EFE6DC]">
+        <div className="flex items-center justify-between px-5 py-5">
+          <img
+            src="./illustrations/coffee.jpg"
+            alt="SipLog"
+            className="h-24 w-24 rounded-2xl object-cover shadow-md"
+          />
+          <button
+            type="button"
+            onClick={onAddClick}
+            className="relative rotate-2 rounded-2xl border border-[#F2D9D4] bg-[#FBF0EC] px-4 py-3 text-center shadow-[0_8px_20px_-10px_rgba(81,66,55,0.22)] transition-transform active:scale-95"
           >
-            本月海报 →
-          </Link>
+            <p className="font-serif text-sm font-semibold leading-snug text-[#514237]">
+              今天也来
+              <br />
+              <span className="inline-flex items-center gap-1">
+                一杯吧
+                <Heart className="h-3.5 w-3.5 text-[#D19393]" />
+              </span>
+            </p>
+          </button>
         </div>
+      </section>
 
-        <div className="dashed-divider my-4" />
-
-        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+      {/* Rounded summary card overlapping subtly */}
+      <section className="relative -mt-6 rounded-[24px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_10px_28px_-16px_rgba(81,66,55,0.18)]">
+        <h2 className="text-xs font-semibold tracking-wide text-espresso">我的饮品记录</h2>
+        <div className="mt-3 grid grid-cols-3 divide-x divide-espresso/[0.08] text-center">
           <div>
-            <p className="font-mono text-base font-bold text-espresso">{teaCount}</p>
-            <p className="text-muted">茶饮</p>
+            <p className="font-mono text-2xl font-bold text-espresso">{totalCups}</p>
+            <p className="mt-0.5 text-[11px] text-muted">总杯数</p>
           </div>
           <div>
-            <p className="font-mono text-base font-bold text-espresso">{coffeeCount}</p>
-            <p className="text-muted">咖啡</p>
+            <p className="font-mono text-2xl font-bold text-espresso">{monthRecords.length}</p>
+            <p className="mt-0.5 text-[11px] text-muted">本月</p>
           </div>
           <div>
-            <p className="font-mono text-base font-bold text-espresso">{brandCount}</p>
-            <p className="text-muted">品牌</p>
+            <p className="font-mono text-2xl font-bold text-espresso">{totalBrands}</p>
+            <p className="mt-0.5 text-[11px] text-muted">品牌</p>
           </div>
         </div>
       </section>
 
-      {/* Recent Drinks */}
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold text-espresso">{APP_TEXT.home.recentTitle}</h2>
-          {records.length > 0 && (
-            <Link
-              to="/collection"
-              className="inline-flex items-center gap-0.5 text-xs font-medium text-cocoa"
-            >
-              {APP_TEXT.home.viewAll}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          )}
+      {/* Monthly Preference Card */}
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-[#FAF2EA] px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.2)]">
+        <p className="text-xs font-semibold tracking-wide text-espresso">本月偏好</p>
+        <div className="mt-2.5 flex items-center gap-3.5">
+          <img
+            src="./illustrations/milk_tea.jpg"
+            alt=""
+            className="h-12 w-12 shrink-0 rounded-xl border border-white/80 object-cover shadow-sm"
+          />
+          <div className="min-w-0 space-y-1 text-xs text-espresso/90">
+            <p className="truncate">
+              <span className="text-muted">最常喝：</span>
+              <span className="font-semibold">{topDrink || '暂无记录'}</span>
+            </p>
+            <p className="truncate">
+              <span className="text-muted">最爱品牌：</span>
+              <span className="font-semibold">{topBrand || '暂无记录'}</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Monthly Drink Calendar View (replacing Recent Drinks) */}
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-4 py-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.18)]">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-xs font-semibold tracking-wide text-espresso">
+            {year}年{monthNum}月 · 饮品日历
+          </h2>
+          <span className="font-mono text-[10px] text-muted">
+            已喝 {loggedDaysCount} 天
+          </span>
         </div>
 
-        {recent.length === 0 ? (
-          <div className="journal-card rounded-3xl border border-dashed border-latte/60 bg-card/90 p-7 text-center">
-            <img
-              src="./illustrations/milk_tea.jpg"
-              alt="手绘奶茶插画"
-              className="mx-auto h-24 w-24 rounded-2xl object-cover shadow-sm"
-            />
-            <p className="mt-3 text-sm font-bold text-espresso">你的收藏册还是空的</p>
-            <p className="mt-1 text-xs text-muted">点击下方按钮，记录今天的第一杯饮品吧</p>
-            <button
-              type="button"
-              onClick={onAddClick}
-              className="mt-4 rounded-2xl bg-cocoa px-5 py-2.5 text-xs font-bold text-white shadow-float active:scale-95"
-            >
-              记录第一杯
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3.5">
-            {recent.map((drink) => (
-              <DrinkCard
-                key={drink.id}
-                drink={drink}
-                compact
-                onClick={() => onEditDrink(drink)}
-              />
-            ))}
-          </div>
-        )}
+        <div className="mt-3 grid grid-cols-7 gap-y-2 text-center">
+          {WEEKDAYS.map((w) => (
+            <span key={w} className="text-[10px] font-medium text-muted/80">
+              {w}
+            </span>
+          ))}
+          {calendarCells.map((day, idx) => {
+            if (day === null) return <span key={`empty-${idx}`} />;
+            const record = dayRecordMap.get(day);
+            const isToday = day === now.getDate();
+
+            return record ? (
+              <button
+                key={day}
+                type="button"
+                onClick={() => onEditDrink(record)}
+                aria-label={`${monthNum}月${day}日 ${record.drinkName}`}
+                className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-cocoa font-mono text-[11px] font-bold text-white shadow-sm transition-transform active:scale-90"
+              >
+                {day}
+              </button>
+            ) : (
+              <span
+                key={day}
+                className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] ${
+                  isToday
+                    ? 'border border-cocoa/40 font-semibold text-cocoa'
+                    : 'text-muted/75'
+                }`}
+              >
+                {day}
+              </span>
+            );
+          })}
+        </div>
       </section>
     </div>
   );
