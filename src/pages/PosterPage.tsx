@@ -3,6 +3,7 @@ import { toPng } from 'html-to-image';
 import { ArrowLeft, Download } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
 import { APP_TEXT, formatPriceMinor } from '../i18n/zhCN';
 
@@ -97,74 +98,110 @@ export function PosterPage() {
         </button>
       </div>
 
-      {/* Scrapbook Poster Preview */}
+      {/* Editorial Magazine / Korean Lifestyle Poster */}
       <div
         ref={posterRef}
-        className="relative mx-auto w-full max-w-[360px] rounded-3xl border-2 border-dashed border-latte/60 bg-card p-6 shadow-card"
+        className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[28px] border border-espresso/10 bg-[#FFF9F3] p-6 text-[#514237] shadow-[0_18px_40px_-20px_rgba(81,66,55,0.22)]"
       >
-        <div className="tape-strip" aria-hidden="true" />
-
-        <div className="text-center">
-          <p className="font-mono text-xs tracking-widest text-latte">SIPLOG JOURNAL</p>
-          <h2 className="mt-1 text-2xl font-extrabold text-espresso">
-            {mode === 'monthly' ? `${yearStr} · ${now.getMonth() + 1}月` : `${yearStr} 年度`}
-          </h2>
-          <p className="mt-1 text-xs text-muted">我的饮品收藏小结</p>
+        {/* Asymmetric magazine masthead */}
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.26em] text-[#9E8B7B]">
+              SIPLOG · ISSUE {mode === 'monthly' ? String(now.getMonth() + 1).padStart(2, '0') : 'YEAR'}
+            </p>
+            <h2 className="mt-1 text-lg font-semibold tracking-wide text-[#514237]">
+              {mode === 'monthly' ? `${yearStr}年${now.getMonth() + 1}月` : `${yearStr} 年度`}
+              <span className="ml-1.5 text-sm font-normal text-[#9E8B7B]">饮品手记</span>
+            </h2>
+          </div>
+          <div className="text-right leading-none">
+            <span className="font-serif text-4xl font-light tracking-tight text-[#514237]">
+              {mode === 'monthly' ? String(now.getMonth() + 1).padStart(2, '0') : yearStr.slice(2)}
+            </span>
+          </div>
         </div>
 
-        <div className="dashed-divider my-5" />
-
-        <div className="text-center">
-          <span className="font-mono text-5xl font-extrabold text-cocoa">{total}</span>
-          <p className="mt-1 text-xs font-medium text-muted">共收藏的杯数</p>
+        {/* Hero photo collage (real user photos first, stickers as fallback) */}
+        <div className="mt-5">
+          {scoped.some((r) => Boolean(r.photoId)) ? (
+            (() => {
+              const photoRecords = scoped.filter((r) => Boolean(r.photoId)).slice(0, 4);
+              if (photoRecords.length === 1) {
+                return (
+                  <div className="overflow-hidden rounded-2xl">
+                    <DrinkPhotoImg
+                      photoId={photoRecords[0].photoId}
+                      category={photoRecords[0].category}
+                      alt={photoRecords[0].drinkName}
+                      className="h-56 w-full rounded-none object-cover"
+                    />
+                  </div>
+                );
+              }
+              return (
+                <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-2xl">
+                  {photoRecords.map((r, i) => (
+                    <DrinkPhotoImg
+                      key={r.id}
+                      photoId={r.photoId}
+                      category={r.category}
+                      alt={r.drinkName}
+                      className={`w-full rounded-none object-cover ${
+                        photoRecords.length === 3 && i === 0 ? 'row-span-2 h-full' : 'h-28'
+                      }`}
+                    />
+                  ))}
+                </div>
+              );
+            })()
+          ) : (
+            <div className="grid grid-cols-3 gap-1.5 overflow-hidden rounded-2xl">
+              <img
+                src="./illustrations/milk_tea.jpg"
+                alt=""
+                className="col-span-2 row-span-2 h-44 w-full object-cover"
+              />
+              <img
+                src="./illustrations/coffee.jpg"
+                alt=""
+                className="h-[85px] w-full object-cover"
+              />
+              <img
+                src="./illustrations/fruit_tea.jpg"
+                alt=""
+                className="h-[85px] w-full object-cover"
+              />
+            </div>
+          )}
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-3 text-center text-xs">
-          <div className="rounded-2xl bg-paper p-3">
-            <p className="text-muted">最常喝品牌</p>
-            <p className="mt-1 truncate font-bold text-espresso">
+        {/* Clean editorial stats strip (no boxy nested cards) */}
+        <div className="mt-5 grid grid-cols-3 divide-x divide-[#514237]/10 border-y border-[#514237]/10 py-3 text-center">
+          <div>
+            <p className="font-mono text-xl font-semibold text-[#514237]">{total}</p>
+            <p className="mt-0.5 text-[10px] tracking-wider text-[#9E8B7B]">总杯数</p>
+          </div>
+          <div className="px-1">
+            <p className="truncate text-sm font-semibold leading-7 text-[#514237]">
               {topBrand ? topBrand.name : '—'}
             </p>
+            <p className="mt-0.5 text-[10px] tracking-wider text-[#9E8B7B]">最常喝</p>
           </div>
-          <div className="rounded-2xl bg-paper p-3">
-            <p className="text-muted">已记录金额</p>
-            <p className="mt-1 font-mono font-bold text-cocoa">
+          <div>
+            <p className="font-mono text-sm font-semibold leading-7 text-[#514237]">
               {formatPriceMinor(totalMinor)}
             </p>
-            {unpricedCount > 0 && (
-              <p className="mt-0.5 text-[10px] text-muted">另 {unpricedCount} 杯未填价</p>
-            )}
+            <p className="mt-0.5 text-[10px] tracking-wider text-[#9E8B7B]">
+              {unpricedCount > 0 ? `已记金额` : '总金额'}
+            </p>
           </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-4 gap-2" aria-hidden="true">
-          <img
-            src="./illustrations/milk_tea.jpg"
-            alt=""
-            className="aspect-square w-full rounded-xl object-cover shadow-sm"
-          />
-          <img
-            src="./illustrations/coffee.jpg"
-            alt=""
-            className="aspect-square w-full rounded-xl object-cover shadow-sm"
-          />
-          <img
-            src="./illustrations/fruit_tea.jpg"
-            alt=""
-            className="aspect-square w-full rounded-xl object-cover shadow-sm"
-          />
-          <img
-            src="./illustrations/other.jpg"
-            alt=""
-            className="aspect-square w-full rounded-xl object-cover shadow-sm"
-          />
-        </div>
-
-        {/* Monthly Calendar View */}
+        {/* Minimal monthly dot calendar */}
         {mode === 'monthly' && (() => {
           const year = now.getFullYear();
           const monthIdx = now.getMonth();
-          const firstWeekday = new Date(year, monthIdx, 1).getDay(); // 0=Sun
+          const firstWeekday = new Date(year, monthIdx, 1).getDay();
           const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
           const daySet = new Set(
             scoped.map((r) => Number(r.date.slice(8, 10))).filter((d) => !Number.isNaN(d))
@@ -173,16 +210,13 @@ export function PosterPage() {
             ...Array.from({ length: firstWeekday }, () => null),
             ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
           ];
-          const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+          const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
           return (
-            <div className="mt-5 rounded-2xl bg-paper p-3">
-              <p className="mb-2 text-center text-[10px] font-medium tracking-wider text-muted">
-                本月饮品日历
-              </p>
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
-                {weekdays.map((w) => (
-                  <span key={w} className="text-muted/80">
+            <div className="mt-4">
+              <div className="grid grid-cols-7 gap-y-1.5 text-center text-[10px]">
+                {weekdays.map((w, i) => (
+                  <span key={`${w}-${i}`} className="font-mono text-[9px] text-[#B3A192]">
                     {w}
                   </span>
                 ))}
@@ -192,10 +226,10 @@ export function PosterPage() {
                   ) : (
                     <span
                       key={day}
-                      className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full font-mono text-[10px] ${
+                      className={`mx-auto flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] ${
                         daySet.has(day)
-                          ? 'bg-cocoa font-bold text-white shadow-sm'
-                          : 'text-muted/70'
+                          ? 'bg-[#D9B49A] font-semibold text-[#FFF9F3]'
+                          : 'text-[#8F7E70]/70'
                       }`}
                     >
                       {day}
@@ -207,9 +241,10 @@ export function PosterPage() {
           );
         })()}
 
-        <p className="mt-5 text-center font-mono text-[10px] text-muted">
-          SipLog · 一杯一记 · 把回忆留下来
-        </p>
+        <div className="mt-5 flex items-center justify-between border-t border-[#514237]/10 pt-3 text-[9px] tracking-[0.18em] text-[#9E8B7B]">
+          <span>一杯一记</span>
+          <span className="font-mono">SIPLOG.APP</span>
+        </div>
       </div>
 
       {message && (

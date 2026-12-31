@@ -92,7 +92,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
 
   const handleSave = async () => {
     if (!drinkName.trim()) {
-      setError('请填写饮品名称');
+      setError('请先写下饮品名称');
       return;
     }
     setSaving(true);
@@ -126,116 +126,146 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
   };
 
   const showExistingPhoto = Boolean(editingDrink?.photoId && !removeExistingPhoto && !previewUrl);
+  const hasPhoto = Boolean(previewUrl || showExistingPhoto);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/40 backdrop-blur-[2px]">
-      <div className="max-h-[92vh] w-full max-w-[480px] overflow-y-auto rounded-t-3xl bg-paper p-5 pb-8 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-espresso">
-            {editingDrink ? '编辑饮品记录' : APP_TEXT.form.title}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭"
-            className="rounded-full p-1.5 text-muted hover:bg-milk/50"
-          >
-            <X className="h-5 w-5" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/45 backdrop-blur-[3px]">
+      <div className="flex max-h-[94vh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-2xl">
+        {/* Native-app-style sheet grabber & minimal header */}
+        <div className="shrink-0 px-5 pt-2.5">
+          <div className="mx-auto h-1 w-9 rounded-full bg-espresso/15" />
+          <div className="mt-3 flex items-center justify-between pb-2">
+            <div>
+              <p className="font-mono text-[10px] tracking-[0.22em] text-muted">
+                {editingDrink ? 'EDIT ENTRY' : 'NEW ENTRY'}
+              </p>
+              <h2 className="text-base font-semibold tracking-wide text-espresso">
+                {editingDrink ? '编辑这一杯' : '记录这一杯'}
+              </h2>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {editingDrink && (
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  aria-label="删除记录"
+                  className="rounded-full p-2 text-muted transition-colors hover:bg-red-50 hover:text-red-500"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="关闭"
+                className="rounded-full bg-espresso/[0.06] p-2 text-espresso/80 transition-colors hover:bg-espresso/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="mt-4 space-y-3.5">
-          {/* Photo upload / camera capture */}
-          <div>
-            <label className="text-xs font-medium text-muted">
-              照片（选填，自动压缩保存）
-            </label>
-            <input
-              ref={cameraInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <input
-              ref={galleryInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
+        {/* Scrollable editorial content */}
+        <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-2">
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <input
+            ref={galleryInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
 
-            {previewUrl || showExistingPhoto ? (
-              <div className="relative mt-1.5 overflow-hidden rounded-2xl border border-milk bg-card p-2.5 shadow-card">
-                <div className="relative overflow-hidden rounded-xl">
-                  {previewUrl ? (
-                    <img
-                      src={previewUrl}
-                      alt="饮品照片预览"
-                      className="h-48 w-full object-cover"
-                    />
-                  ) : (
-                    <DrinkPhotoImg
-                      photoId={editingDrink?.photoId}
-                      category={category}
-                      alt={drinkName || '饮品照片'}
-                      className="h-48 w-full rounded-none"
-                    />
-                  )}
+          {/* Magazine Photo / Polaroid Poster Preview */}
+          {hasPhoto ? (
+            <div className="overflow-hidden rounded-2xl border border-espresso/[0.08] bg-card p-2.5 shadow-[0_10px_28px_-16px_rgba(81,66,55,0.28)]">
+              <div className="relative overflow-hidden rounded-xl">
+                {previewUrl ? (
+                  <img
+                    src={previewUrl}
+                    alt="饮品照片预览"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                ) : (
+                  <DrinkPhotoImg
+                    photoId={editingDrink?.photoId}
+                    category={category}
+                    alt={drinkName || '饮品照片'}
+                    className="aspect-[4/3] w-full rounded-none object-cover"
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={handleRemovePhoto}
+                  aria-label="移除照片"
+                  className="absolute right-2.5 top-2.5 rounded-full bg-espresso/60 p-1.5 text-white backdrop-blur-sm"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="mt-2.5 flex items-baseline justify-between gap-2 px-1">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-espresso">
+                    {drinkName.trim() || '未命名饮品'}
+                  </p>
+                  <p className="truncate text-[11px] text-muted">
+                    {brandName.trim() || 'SipLog'}
+                  </p>
+                </div>
+                <span className="shrink-0 font-mono text-[10px] tracking-wider text-muted">
+                  {date}
+                </span>
+              </div>
+              {note.trim() && (
+                <p className="mt-2 border-t border-espresso/[0.08] px-1 pt-2 text-[11px] leading-relaxed text-espresso/80">
+                  “{note.trim()}”
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 rounded-2xl border border-espresso/[0.08] bg-card p-3.5">
+              <img
+                src={CATEGORY_META[category].illustration}
+                alt={CATEGORY_META[category].label}
+                className="h-20 w-20 shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-espresso">添一张实拍图，会更好看</p>
+                <p className="mt-0.5 text-[11px] text-muted">不传也会自动使用插画封面</p>
+                <div className="mt-2.5 flex gap-2">
                   <button
                     type="button"
-                    onClick={handleRemovePhoto}
-                    aria-label="移除照片"
-                    className="absolute right-2 top-2 rounded-full bg-espresso/70 p-1.5 text-white backdrop-blur-sm"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 rounded-full bg-espresso px-3 py-1.5 text-[11px] font-medium text-white active:scale-95"
                   >
-                    <X className="h-4 w-4" />
+                    <Camera className="h-3 w-3" />
+                    拍照
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => galleryInputRef.current?.click()}
+                    className="inline-flex items-center gap-1 rounded-full border border-espresso/15 bg-paper px-3 py-1.5 text-[11px] font-medium text-espresso active:scale-95"
+                  >
+                    <ImagePlus className="h-3 w-3" />
+                    相册
                   </button>
                 </div>
-
-                {/* Polaroid poster watermark strip */}
-                <div className="mt-2.5 flex items-end justify-between gap-2 px-1">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-espresso">
-                      {drinkName.trim() || '未命名饮品'}
-                    </p>
-                    <p className="truncate text-[11px] text-muted">
-                      {brandName.trim() || 'SipLog'}
-                    </p>
-                  </div>
-                  <span className="shrink-0 font-mono text-[10px] text-muted">{date}</span>
-                </div>
-                {note.trim() && (
-                  <p className="mt-1.5 border-t border-dashed border-milk pt-1.5 px-1 text-[11px] italic text-espresso/80">
-                    “{note.trim()}”
-                  </p>
-                )}
               </div>
-            ) : (
-              <div className="mt-1.5 grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => cameraInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-latte/70 bg-card py-4 text-xs font-medium text-cocoa transition-colors active:bg-milk/30"
-                >
-                  <Camera className="h-4 w-4" />
-                  拍照记录
-                </button>
-                <button
-                  type="button"
-                  onClick={() => galleryInputRef.current?.click()}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-latte/70 bg-card py-4 text-xs font-medium text-cocoa transition-colors active:bg-milk/30"
-                >
-                  <ImagePlus className="h-4 w-4" />
-                  上传照片
-                </button>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
 
+          {/* Sleek category pills */}
           <div>
-            <label className="text-xs font-medium text-muted">{APP_TEXT.form.category}</label>
-            <div className="mt-1.5 grid grid-cols-4 gap-2">
+            <p className="text-[11px] font-medium tracking-wider text-muted">分类</p>
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5">
               {CATEGORIES.map((key) => {
                 const meta = CATEGORY_META[key];
                 const active = category === key;
@@ -244,105 +274,99 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
                     key={key}
                     type="button"
                     onClick={() => setCategory(key)}
-                    className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2 text-xs font-medium transition-all ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all ${
                       active
-                        ? 'border-cocoa bg-card text-cocoa shadow-card ring-1 ring-cocoa/20'
-                        : 'border-milk/80 bg-card/70 text-muted'
+                        ? 'bg-espresso text-white shadow-sm'
+                        : 'border border-espresso/10 bg-card text-muted'
                     }`}
                   >
                     <img
                       src={meta.illustration}
-                      alt={meta.label}
-                      className="h-11 w-11 rounded-xl object-cover"
+                      alt=""
+                      className="h-4 w-4 rounded-full object-cover"
                     />
-                    <span>{meta.label}</span>
+                    {meta.label}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium text-muted">{APP_TEXT.form.drinkName}</label>
-              <input
-                type="text"
-                value={drinkName}
-                onChange={(e) => setDrinkName(e.target.value)}
-                placeholder={APP_TEXT.form.drinkNamePlaceholder}
-                className="mt-1 w-full rounded-xl border border-milk bg-card px-3 py-2 text-sm text-espresso placeholder:text-muted/60 focus:border-cocoa focus:outline-none"
-              />
+          {/* Editorial underline inputs (stationery feel, no heavy web boxes) */}
+          <div className="space-y-4 rounded-2xl border border-espresso/[0.07] bg-card px-4 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
+                <span className="text-[10px] tracking-wider text-muted">饮品名称 *</span>
+                <input
+                  type="text"
+                  value={drinkName}
+                  onChange={(e) => setDrinkName(e.target.value)}
+                  placeholder="生椰拿铁"
+                  className="mt-1 w-full bg-transparent text-sm font-medium text-espresso placeholder:text-muted/45 focus:outline-none"
+                />
+              </label>
+              <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
+                <span className="text-[10px] tracking-wider text-muted">品牌</span>
+                <input
+                  type="text"
+                  value={brandName}
+                  onChange={(e) => setBrandName(e.target.value)}
+                  placeholder="瑞幸咖啡"
+                  className="mt-1 w-full bg-transparent text-sm font-medium text-espresso placeholder:text-muted/45 focus:outline-none"
+                />
+              </label>
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted">{APP_TEXT.form.brand}</label>
-              <input
-                type="text"
-                value={brandName}
-                onChange={(e) => setBrandName(e.target.value)}
-                placeholder={APP_TEXT.form.brandPlaceholder}
-                className="mt-1 w-full rounded-xl border border-milk bg-card px-3 py-2 text-sm text-espresso placeholder:text-muted/60 focus:border-cocoa focus:outline-none"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-medium text-muted">{APP_TEXT.form.date}</label>
-              <input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-milk bg-card px-3 py-2 text-sm text-espresso focus:border-cocoa focus:outline-none"
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
+                <span className="text-[10px] tracking-wider text-muted">饮用日期</span>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className="mt-1 w-full bg-transparent font-mono text-xs text-espresso focus:outline-none"
+                />
+              </label>
+              <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
+                <span className="text-[10px] tracking-wider text-muted">价格（选填）</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={priceInput}
+                  onChange={(e) => setPriceInput(e.target.value)}
+                  placeholder="0.00"
+                  className="mt-1 w-full bg-transparent font-mono text-sm text-espresso placeholder:text-muted/45 focus:outline-none"
+                />
+              </label>
             </div>
-            <div>
-              <label className="text-xs font-medium text-muted">{APP_TEXT.form.price}</label>
-              <input
-                type="number"
-                step="0.01"
-                value={priceInput}
-                onChange={(e) => setPriceInput(e.target.value)}
-                placeholder={APP_TEXT.form.pricePlaceholder}
-                className="mt-1 w-full rounded-xl border border-milk bg-card px-3 py-2 text-sm text-espresso placeholder:text-muted/60 focus:border-cocoa focus:outline-none"
-              />
-            </div>
-          </div>
 
-          <div>
-            <label className="text-xs font-medium text-muted">{APP_TEXT.form.note}</label>
-            <textarea
-              rows={2}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder={APP_TEXT.form.notePlaceholder}
-              className="mt-1 w-full resize-none rounded-xl border border-milk bg-card px-3 py-2 text-sm text-espresso placeholder:text-muted/60 focus:border-cocoa focus:outline-none"
-            />
+            <label className="block">
+              <span className="text-[10px] tracking-wider text-muted">{APP_TEXT.form.note}</span>
+              <textarea
+                rows={2}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="记下此刻的味道或心情..."
+                className="mt-1.5 w-full resize-none bg-transparent text-sm leading-relaxed text-espresso placeholder:text-muted/45 focus:outline-none"
+              />
+            </label>
           </div>
 
           {error && (
             <p className="rounded-xl bg-red-50 px-3 py-2 text-xs text-red-600">{error}</p>
           )}
+        </div>
 
-          <div className="flex gap-2.5 pt-1">
-            {editingDrink && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                aria-label="删除记录"
-                className="flex items-center justify-center rounded-2xl border border-red-200 bg-card px-4 text-red-600 active:bg-red-50"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={saving}
-              onClick={handleSave}
-              className="flex-1 rounded-2xl bg-cocoa py-3 text-sm font-bold text-white shadow-float transition-transform active:scale-[0.99] disabled:opacity-60"
-            >
-              {saving ? '保存中...' : editingDrink ? '保存修改' : APP_TEXT.form.save}
-            </button>
-          </div>
+        {/* Sticky bottom primary action */}
+        <div className="shrink-0 border-t border-espresso/[0.06] bg-paper/95 px-5 pb-6 pt-3 backdrop-blur-md safe-bottom">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="w-full rounded-full bg-espresso py-3.5 text-sm font-medium tracking-wide text-white shadow-[0_8px_20px_-8px_rgba(81,66,55,0.45)] transition-transform active:scale-[0.98] disabled:opacity-60"
+          >
+            {saving ? '正在收录...' : editingDrink ? '保存修改' : '收录这一杯'}
+          </button>
         </div>
       </div>
     </div>
