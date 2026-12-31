@@ -222,7 +222,7 @@ export function ProfilePage() {
                 <p className="font-semibold text-espresso">第 2 步 · 添加到桌面</p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
                   • iPhone：Safari 底部分享 →「添加到主屏幕」
-                  <br />• 安卓：建议使用 Chrome / Edge →「安装应用」
+                  <br />• 安卓：直接用默认浏览器选「创建快捷方式 / 添加到桌面」即可，无需换浏览器（Chrome / Edge 可享全屏应用模式）
                 </p>
                 {installPrompt && (
                   <button
