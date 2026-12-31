@@ -30,7 +30,10 @@ function AppShell() {
 
   return (
     <div className="bg-journal min-h-screen">
-      <main className="mx-auto min-h-screen w-full max-w-[480px] px-4 pt-5">
+      <main
+        key={location.pathname}
+        className="animate-page-in mx-auto min-h-screen w-full max-w-[480px] px-4 pt-5"
+      >
         <Routes>
           <Route
             path="/"

@@ -60,7 +60,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[350px] space-y-3"
+        className="animate-pop-in w-full max-w-[350px] space-y-3"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top external actions */}

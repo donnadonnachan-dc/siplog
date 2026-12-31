@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Heart } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
 import type { DrinkRecord } from '../types/drink';
 
@@ -9,6 +10,14 @@ interface HomePageProps {
 }
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
+
+function getDynamicGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 11) return '早安，今天来杯提神的吗';
+  if (hour < 14) return '午安，给自己一点轻松时光';
+  if (hour < 18) return '下午好，刚好适合喝一杯';
+  return '晚上好，慢慢享受这一刻';
+}
 
 export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
   const records = useLiveQuery(
@@ -58,41 +67,70 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
     ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
   ];
   const loggedDaysCount = dayRecordMap.size;
+  const latestWithPhoto = records.find((r) => Boolean(r.photoId));
 
   return (
     <div className="space-y-4 pb-24">
-      {/* Centered minimal brand title */}
-      <header className="pt-1 text-center">
-        <h1 className="font-serif text-xl font-bold tracking-wide text-espresso">SipLog</h1>
+      {/* Minimal header with time-based living greeting */}
+      <header className="flex items-end justify-between pt-1">
+        <div>
+          <p className="font-mono text-[10px] tracking-[0.2em] text-muted">SIPLOG</p>
+          <h1 className="mt-0.5 text-lg font-bold tracking-tight text-espresso">
+            {getDynamicGreeting()}
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={onAddClick}
+          className="inline-flex items-center gap-1 rounded-full bg-espresso px-3.5 py-1.5 text-[11px] font-medium text-white transition-transform active:scale-95"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          记一杯
+        </button>
       </header>
 
-      {/* Cozy Hero Banner */}
-      <section className="relative overflow-hidden rounded-[24px] bg-[#EFE6DC]">
-        <div className="flex items-center justify-between px-5 py-5">
-          <img
-            src="./illustrations/coffee.jpg"
-            alt="SipLog"
-            className="h-24 w-24 rounded-2xl object-cover shadow-md"
-          />
-          <button
-            type="button"
-            onClick={onAddClick}
-            className="relative rotate-2 rounded-2xl border border-[#F2D9D4] bg-[#FBF0EC] px-4 py-3 text-center shadow-[0_8px_20px_-10px_rgba(81,66,55,0.22)] transition-transform active:scale-95"
-          >
-            <p className="font-serif text-sm font-semibold leading-snug text-[#514237]">
-              今天也来
-              <br />
-              <span className="inline-flex items-center gap-1">
-                一杯吧
-                <Heart className="h-3.5 w-3.5 text-[#D19393]" />
-              </span>
-            </p>
-          </button>
-        </div>
+      {/* Dynamic Hero Photo (shows latest user drink photo, falls back to illustration) */}
+      <section
+        onClick={() => (latestWithPhoto ? onEditDrink(latestWithPhoto) : onAddClick())}
+        className="group relative cursor-pointer overflow-hidden rounded-[22px] border border-espresso/[0.06] bg-card shadow-[0_8px_24px_-16px_rgba(42,36,32,0.16)]"
+      >
+        {latestWithPhoto ? (
+          <div className="relative">
+            <DrinkPhotoImg
+              photoId={latestWithPhoto.photoId}
+              category={latestWithPhoto.category}
+              alt={latestWithPhoto.drinkName}
+              className="h-44 w-full rounded-none object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 via-black/20 to-transparent px-4 pb-3 pt-8 text-white">
+              <p className="font-mono text-[9px] tracking-[0.18em] text-white/80">
+                LATEST · {latestWithPhoto.date.replace(/-/g, '.')}
+              </p>
+              <p className="truncate text-sm font-semibold">
+                {latestWithPhoto.drinkName}
+                {latestWithPhoto.brandName ? ` · ${latestWithPhoto.brandName}` : ''}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="flex items-center justify-between px-5 py-5">
+            <div>
+              <p className="text-sm font-semibold text-espresso">记录你的第一杯</p>
+              <p className="mt-1 text-[11px] text-muted">
+                拍下的饮品会自动出现在这里
+              </p>
+            </div>
+            <img
+              src="./illustrations/coffee.jpg"
+              alt="SipLog"
+              className="h-20 w-20 rounded-2xl object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
+            />
+          </div>
+        )}
       </section>
 
-      {/* Rounded summary card overlapping subtly */}
-      <section className="relative -mt-6 rounded-[24px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_10px_28px_-16px_rgba(81,66,55,0.18)]">
+      {/* Clean minimalist overview card */}
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_8px_24px_-16px_rgba(42,36,32,0.14)]">
         <h2 className="text-xs font-semibold tracking-wide text-espresso">我的饮品记录</h2>
         <div className="mt-3 grid grid-cols-3 divide-x divide-espresso/[0.08] text-center">
           <div>

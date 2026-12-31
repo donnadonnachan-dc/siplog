@@ -130,7 +130,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-espresso/45 backdrop-blur-[3px]">
-      <div className="flex max-h-[94vh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-2xl">
+      <div className="animate-sheet-up flex max-h-[94vh] w-full max-w-[480px] flex-col overflow-hidden rounded-t-[28px] bg-paper shadow-2xl">
         {/* Native-app-style sheet grabber & minimal header */}
         <div className="shrink-0 px-5 pt-2.5">
           <div className="mx-auto h-1 w-9 rounded-full bg-espresso/15" />

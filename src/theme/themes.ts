@@ -45,7 +45,7 @@ const THEME_STORAGE_KEY = 'siplog_theme';
 export function getSavedTheme(): ThemeId {
   const saved = window.localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
   if (saved && THEMES.some((t) => t.id === saved)) return saved;
-  return 'scrapbook';
+  return 'minimal';
 }
 
 export function applyTheme(themeId: ThemeId): void {
