@@ -5,7 +5,10 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
-import { APP_TEXT, formatPriceMinor } from '../i18n/zhCN';
+import { APP_TEXT, CATEGORY_META } from '../i18n/zhCN';
+import type { DrinkCategory } from '../types/drink';
+
+const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 export function PosterPage() {
   const navigate = useNavigate();
@@ -17,24 +20,34 @@ export function PosterPage() {
   const records = useLiveQuery(() => db.records.toArray(), [], []);
   const now = new Date();
   const yearStr = String(now.getFullYear());
-  const monthStr = `${yearStr}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const monthNum = String(now.getMonth() + 1).padStart(2, '0');
+  const monthStr = `${yearStr}-${monthNum}`;
 
   const scoped = records.filter((r) =>
     mode === 'monthly' ? r.date.startsWith(monthStr) : r.date.startsWith(yearStr)
   );
   const total = scoped.length;
-  const priced = scoped.filter((r) => typeof r.priceMinor === 'number');
-  const unpricedCount = total - priced.length;
-  const totalMinor = priced.reduce((sum, r) => sum + (r.priceMinor ?? 0), 0);
+  const uniqueBrands = new Set(scoped.map((r) => r.brandId).filter(Boolean)).size;
 
-  const brandCounts = new Map<string, { name: string; count: number }>();
+  // Most frequent category
+  const catCount = new Map<DrinkCategory, number>();
+  scoped.forEach((r) => catCount.set(r.category, (catCount.get(r.category) ?? 0) + 1));
+  const topCatKey = [...catCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const topCatLabel = topCatKey ? CATEGORY_META[topCatKey].label : '—';
+
+  // Favorite weekday
+  const dayCount = new Map<number, number>();
   scoped.forEach((r) => {
-    if (r.brandId && r.brandName) {
-      const prev = brandCounts.get(r.brandId);
-      brandCounts.set(r.brandId, { name: r.brandName, count: (prev?.count ?? 0) + 1 });
+    const d = new Date(`${r.date}T00:00:00`);
+    if (!Number.isNaN(d.getTime())) {
+      const wd = d.getDay();
+      dayCount.set(wd, (dayCount.get(wd) ?? 0) + 1);
     }
   });
-  const topBrand = [...brandCounts.values()].sort((a, b) => b.count - a.count)[0];
+  const topWeekday = [...dayCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const topWeekdayLabel = typeof topWeekday === 'number' ? WEEKDAY_NAMES[topWeekday] : '—';
+
+  const photoRecords = scoped.filter((r) => Boolean(r.photoId)).slice(0, 4);
 
   const handleExportPng = async () => {
     if (!posterRef.current) return;
@@ -56,7 +69,7 @@ export function PosterPage() {
       a.remove();
       setMessage('海报已导出为 PNG 图片');
     } catch {
-      setMessage('导出失败，请稍后重试（或长按/截图保存）');
+      setMessage('导出失败，请稍后重试（或截图保存）');
     } finally {
       setExporting(false);
     }
@@ -68,21 +81,23 @@ export function PosterPage() {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1 rounded-full border border-milk bg-card px-3 py-1.5 text-xs font-medium text-espresso"
+          className="inline-flex items-center gap-1 rounded-full border border-espresso/10 bg-card px-3 py-1.5 text-xs font-medium text-espresso"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           {APP_TEXT.poster.back}
         </button>
-        <h1 className="text-base font-bold text-espresso">{APP_TEXT.poster.title}</h1>
+        <h1 className="text-sm font-semibold tracking-wide text-espresso">
+          {APP_TEXT.poster.title}
+        </h1>
         <div className="w-14" />
       </header>
 
-      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-milk/50 p-1">
+      <div className="grid grid-cols-2 gap-1.5 rounded-full bg-espresso/[0.06] p-1">
         <button
           type="button"
           onClick={() => setMode('monthly')}
-          className={`rounded-xl py-2 text-xs font-semibold transition-all ${
-            mode === 'monthly' ? 'bg-card text-cocoa shadow-sm' : 'text-muted'
+          className={`rounded-full py-1.5 text-xs font-medium transition-all ${
+            mode === 'monthly' ? 'bg-card text-espresso shadow-sm' : 'text-muted'
           }`}
         >
           {APP_TEXT.poster.monthly}
@@ -90,114 +105,112 @@ export function PosterPage() {
         <button
           type="button"
           onClick={() => setMode('annual')}
-          className={`rounded-xl py-2 text-xs font-semibold transition-all ${
-            mode === 'annual' ? 'bg-card text-cocoa shadow-sm' : 'text-muted'
+          className={`rounded-full py-1.5 text-xs font-medium transition-all ${
+            mode === 'annual' ? 'bg-card text-espresso shadow-sm' : 'text-muted'
           }`}
         >
           {APP_TEXT.poster.annual}
         </button>
       </div>
 
-      {/* Editorial Magazine / Korean Lifestyle Poster */}
+      {/* Editorial Boutique Coffee Magazine Poster */}
       <div
         ref={posterRef}
-        className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[28px] border border-espresso/10 bg-[#FFF9F3] p-6 text-[#514237] shadow-[0_18px_40px_-20px_rgba(81,66,55,0.22)]"
+        className="mx-auto w-full max-w-[360px] rounded-[24px] border border-espresso/[0.08] bg-[#FAF7F2] px-5 py-6 text-[#3E352F] shadow-[0_18px_40px_-24px_rgba(62,53,47,0.28)]"
       >
-        {/* Asymmetric magazine masthead */}
-        <div className="flex items-start justify-between">
-          <div>
-            <p className="font-mono text-[10px] tracking-[0.26em] text-[#9E8B7B]">
-              SIPLOG · ISSUE {mode === 'monthly' ? String(now.getMonth() + 1).padStart(2, '0') : 'YEAR'}
-            </p>
-            <h2 className="mt-1 text-lg font-semibold tracking-wide text-[#514237]">
-              {mode === 'monthly' ? `${yearStr}年${now.getMonth() + 1}月` : `${yearStr} 年度`}
-              <span className="ml-1.5 text-sm font-normal text-[#9E8B7B]">饮品手记</span>
-            </h2>
-          </div>
-          <div className="text-right leading-none">
-            <span className="font-serif text-4xl font-light tracking-tight text-[#514237]">
-              {mode === 'monthly' ? String(now.getMonth() + 1).padStart(2, '0') : yearStr.slice(2)}
-            </span>
-          </div>
+        {/* Micro-label header */}
+        <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-[#8E8277]">
+          <span>
+            SipLog · {mode === 'monthly' ? 'MONTHLY JOURNAL' : 'ANNUAL JOURNAL'}
+          </span>
+          <span>{mode === 'monthly' ? `${yearStr} / ${monthNum}` : yearStr}</span>
         </div>
 
-        {/* Hero photo collage (real user photos first, stickers as fallback) */}
-        <div className="mt-5">
-          {scoped.some((r) => Boolean(r.photoId)) ? (
-            (() => {
-              const photoRecords = scoped.filter((r) => Boolean(r.photoId)).slice(0, 4);
-              if (photoRecords.length === 1) {
-                return (
-                  <div className="overflow-hidden rounded-2xl">
-                    <DrinkPhotoImg
-                      photoId={photoRecords[0].photoId}
-                      category={photoRecords[0].category}
-                      alt={photoRecords[0].drinkName}
-                      className="h-56 w-full rounded-none object-cover"
-                    />
-                  </div>
-                );
-              }
-              return (
-                <div className="grid grid-cols-2 gap-1.5 overflow-hidden rounded-2xl">
-                  {photoRecords.map((r, i) => (
-                    <DrinkPhotoImg
-                      key={r.id}
-                      photoId={r.photoId}
-                      category={r.category}
-                      alt={r.drinkName}
-                      className={`w-full rounded-none object-cover ${
-                        photoRecords.length === 3 && i === 0 ? 'row-span-2 h-full' : 'h-28'
-                      }`}
-                    />
-                  ))}
-                </div>
-              );
-            })()
-          ) : (
-            <div className="grid grid-cols-3 gap-1.5 overflow-hidden rounded-2xl">
+        {/* Two-line editorial headline */}
+        <div className="mt-3.5">
+          <h2 className="text-[22px] font-bold leading-[1.28] tracking-tight text-[#3E352F]">
+            {mode === 'monthly' ? '这一月，' : '这一年，'}
+            <br />
+            喝了些好东西。
+          </h2>
+          <p className="mt-1.5 font-mono text-[9.5px] tracking-[0.12em] text-[#9A8E83]">
+            A LITTLE MOMENT IN EVERY CUP.
+          </p>
+        </div>
+
+        {/* Hero full-width photo / collage */}
+        <div className="mt-4 overflow-hidden rounded-2xl bg-[#EFE9E0]">
+          {photoRecords.length === 0 ? (
+            <div className="grid grid-cols-3 gap-1">
               <img
                 src="./illustrations/milk_tea.jpg"
                 alt=""
-                className="col-span-2 row-span-2 h-44 w-full object-cover"
+                className="col-span-2 row-span-2 h-48 w-full object-cover"
               />
               <img
                 src="./illustrations/coffee.jpg"
                 alt=""
-                className="h-[85px] w-full object-cover"
+                className="h-[94px] w-full object-cover"
               />
               <img
                 src="./illustrations/fruit_tea.jpg"
                 alt=""
-                className="h-[85px] w-full object-cover"
+                className="h-[94px] w-full object-cover"
               />
+            </div>
+          ) : photoRecords.length === 1 ? (
+            <DrinkPhotoImg
+              photoId={photoRecords[0].photoId}
+              category={photoRecords[0].category}
+              alt={photoRecords[0].drinkName}
+              className="aspect-[4/3] w-full rounded-none object-cover"
+            />
+          ) : (
+            <div className="grid grid-cols-2 gap-1">
+              {photoRecords.map((r, i) => (
+                <DrinkPhotoImg
+                  key={r.id}
+                  photoId={r.photoId}
+                  category={r.category}
+                  alt={r.drinkName}
+                  className={`w-full rounded-none object-cover ${
+                    photoRecords.length === 3 && i === 0 ? 'row-span-2 h-full' : 'h-28'
+                  }`}
+                />
+              ))}
             </div>
           )}
         </div>
 
-        {/* Clean editorial stats strip (no boxy nested cards) */}
-        <div className="mt-5 grid grid-cols-3 divide-x divide-[#514237]/10 border-y border-[#514237]/10 py-3 text-center">
+        {/* Clean 2x2 editorial stat grid (no nested boxes) */}
+        <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4">
           <div>
-            <p className="font-mono text-xl font-semibold text-[#514237]">{total}</p>
-            <p className="mt-0.5 text-[10px] tracking-wider text-[#9E8B7B]">总杯数</p>
-          </div>
-          <div className="px-1">
-            <p className="truncate text-sm font-semibold leading-7 text-[#514237]">
-              {topBrand ? topBrand.name : '—'}
+            <p className="font-mono text-2xl font-bold leading-none text-[#3E352F]">
+              {String(total).padStart(2, '0')}
             </p>
-            <p className="mt-0.5 text-[10px] tracking-wider text-[#9E8B7B]">最常喝</p>
+            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">
+              {mode === 'monthly' ? '本月饮品' : '全年饮品'}
+            </p>
           </div>
           <div>
-            <p className="font-mono text-sm font-semibold leading-7 text-[#514237]">
-              {formatPriceMinor(totalMinor)}
+            <p className="font-mono text-2xl font-bold leading-none text-[#3E352F]">
+              {String(uniqueBrands).padStart(2, '0')}
             </p>
-            <p className="mt-0.5 text-[10px] tracking-wider text-[#9E8B7B]">
-              {unpricedCount > 0 ? `已记金额` : '总金额'}
+            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">不同品牌</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold leading-none text-[#3E352F]">{topCatLabel}</p>
+            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">最常喝的类型</p>
+          </div>
+          <div>
+            <p className="text-lg font-bold leading-none text-[#3E352F]">
+              {topWeekdayLabel}
             </p>
+            <p className="mt-1.5 text-[10px] tracking-wide text-[#8E8277]">最爱喝的日子</p>
           </div>
         </div>
 
-        {/* Minimal monthly dot calendar */}
+        {/* Hairline monthly dot calendar */}
         {mode === 'monthly' && (() => {
           const year = now.getFullYear();
           const monthIdx = now.getMonth();
@@ -213,10 +226,10 @@ export function PosterPage() {
           const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
           return (
-            <div className="mt-4">
-              <div className="grid grid-cols-7 gap-y-1.5 text-center text-[10px]">
+            <div className="mt-5 border-t border-[#3E352F]/10 pt-3.5">
+              <div className="grid grid-cols-7 gap-y-1 text-center text-[10px]">
                 {weekdays.map((w, i) => (
-                  <span key={`${w}-${i}`} className="font-mono text-[9px] text-[#B3A192]">
+                  <span key={`${w}-${i}`} className="font-mono text-[9px] text-[#A89C90]">
                     {w}
                   </span>
                 ))}
@@ -228,8 +241,8 @@ export function PosterPage() {
                       key={day}
                       className={`mx-auto flex h-5 w-5 items-center justify-center rounded-full font-mono text-[10px] ${
                         daySet.has(day)
-                          ? 'bg-[#D9B49A] font-semibold text-[#FFF9F3]'
-                          : 'text-[#8F7E70]/70'
+                          ? 'bg-[#3E352F] font-semibold text-[#FAF7F2]'
+                          : 'text-[#8E8277]/65'
                       }`}
                     >
                       {day}
@@ -241,9 +254,9 @@ export function PosterPage() {
           );
         })()}
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#514237]/10 pt-3 text-[9px] tracking-[0.18em] text-[#9E8B7B]">
-          <span>一杯一记</span>
-          <span className="font-mono">SIPLOG.APP</span>
+        {/* Magazine footer */}
+        <div className="mt-5 border-t border-[#3E352F]/10 pt-3 text-[10px] tracking-[0.08em] text-[#8E8277]">
+          <p className="font-mono">COLLECTED WITH SipLog · 一杯一记</p>
         </div>
       </div>
 
@@ -255,7 +268,7 @@ export function PosterPage() {
         type="button"
         disabled={exporting}
         onClick={handleExportPng}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-cocoa py-3.5 text-sm font-bold text-white shadow-float transition-transform active:scale-[0.99] disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-2 rounded-full bg-espresso py-3.5 text-sm font-medium tracking-wide text-white shadow-[0_8px_20px_-8px_rgba(62,53,47,0.45)] transition-transform active:scale-[0.98] disabled:opacity-60"
       >
         <Download className="h-4 w-4" />
         {exporting ? '正在生成 PNG...' : APP_TEXT.poster.exportPng}
