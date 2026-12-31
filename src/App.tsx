@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { HashRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
+import { DrinkPosterModal } from './components/DrinkPosterModal';
 import { RecordModal } from './components/RecordModal';
 import { CollectionPage } from './pages/CollectionPage';
 import { HomePage } from './pages/HomePage';
@@ -12,6 +13,7 @@ import type { DrinkRecord } from './types/drink';
 function AppShell() {
   const [recordOpen, setRecordOpen] = useState(false);
   const [editingDrink, setEditingDrink] = useState<DrinkRecord | null>(null);
+  const [viewingDrink, setViewingDrink] = useState<DrinkRecord | null>(null);
   const location = useLocation();
   const hideNav = location.pathname === '/poster';
 
@@ -21,6 +23,7 @@ function AppShell() {
   };
 
   const openEdit = (drink: DrinkRecord) => {
+    setViewingDrink(null);
     setEditingDrink(drink);
     setRecordOpen(true);
   };
@@ -31,11 +34,11 @@ function AppShell() {
         <Routes>
           <Route
             path="/"
-            element={<HomePage onAddClick={openNew} onEditDrink={openEdit} />}
+            element={<HomePage onAddClick={openNew} onEditDrink={setViewingDrink} />}
           />
           <Route
             path="/collection"
-            element={<CollectionPage onEditDrink={openEdit} />}
+            element={<CollectionPage onSelectDrink={setViewingDrink} />}
           />
           <Route path="/stats" element={<StatisticsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
@@ -44,6 +47,11 @@ function AppShell() {
       </main>
 
       {!hideNav && <BottomNav onAddClick={openNew} />}
+      <DrinkPosterModal
+        drink={viewingDrink}
+        onClose={() => setViewingDrink(null)}
+        onEdit={openEdit}
+      />
       <RecordModal
         open={recordOpen}
         editingDrink={editingDrink}

@@ -16,15 +16,10 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 ];
 
 interface CollectionPageProps {
-  onEditDrink: (drink: DrinkRecord) => void;
+  onSelectDrink: (drink: DrinkRecord) => void;
 }
 
-function formatMonthLabel(monthKey: string): string {
-  const [y, m] = monthKey.split('-');
-  return `${y}年${Number(m)}月`;
-}
-
-export function CollectionPage({ onEditDrink }: CollectionPageProps) {
+export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [query, setQuery] = useState('');
   const [newestFirst, setNewestFirst] = useState(true);
@@ -62,29 +57,35 @@ export function CollectionPage({ onEditDrink }: CollectionPageProps) {
 
   return (
     <div className="space-y-4 pb-24">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-extrabold text-espresso">{APP_TEXT.collection.title}</h1>
+      {/* Editorial magazine header */}
+      <header className="flex items-end justify-between">
+        <div>
+          <p className="font-mono text-[10px] tracking-[0.2em] text-muted">ARCHIVE</p>
+          <h1 className="mt-0.5 text-xl font-bold tracking-tight text-espresso">
+            {APP_TEXT.collection.title}
+          </h1>
+        </div>
         <button
           type="button"
           onClick={() => setNewestFirst((v) => !v)}
-          className="rounded-full border border-milk bg-card px-3 py-1 text-xs font-medium text-muted"
+          className="rounded-full border border-espresso/10 bg-card px-3 py-1 text-[11px] font-medium text-muted"
         >
           {newestFirst ? APP_TEXT.collection.sortNewest : APP_TEXT.collection.sortOldest}
         </button>
       </header>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={APP_TEXT.collection.searchPlaceholder}
-          className="w-full rounded-2xl border border-milk bg-card py-2.5 pl-9 pr-3 text-sm text-espresso placeholder:text-muted/70 focus:border-cocoa focus:outline-none"
+          className="w-full rounded-full border border-espresso/10 bg-card py-2 pl-9 pr-4 text-xs text-espresso placeholder:text-muted/65 focus:border-cocoa focus:outline-none"
         />
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5">
         {FILTERS.map((f) => {
           const active = filter === f.key;
           return (
@@ -92,8 +93,10 @@ export function CollectionPage({ onEditDrink }: CollectionPageProps) {
               key={f.key}
               type="button"
               onClick={() => setFilter(f.key)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                active ? 'bg-cocoa text-white' : 'border border-milk bg-card text-muted'
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-colors ${
+                active
+                  ? 'bg-espresso text-white'
+                  : 'border border-espresso/10 bg-card text-muted'
               }`}
             >
               {f.label}
@@ -103,25 +106,30 @@ export function CollectionPage({ onEditDrink }: CollectionPageProps) {
       </div>
 
       {groupedByMonth.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-latte/60 bg-card/80 p-8 text-center text-xs text-muted">
+        <div className="rounded-2xl border border-dashed border-espresso/15 bg-card/80 p-10 text-center text-xs text-muted">
           没有找到匹配的饮品记录
         </div>
       ) : (
         <div className="space-y-6 pt-1">
           {groupedByMonth.map(({ monthKey, items }) => (
             <section key={monthKey} className="space-y-3">
-              <div className="flex items-baseline justify-between px-0.5">
-                <h2 className="text-sm font-bold text-espresso">
-                  {formatMonthLabel(monthKey)}
+              {/* Magazine issue divider */}
+              <div className="flex items-baseline justify-between border-b border-espresso/10 pb-1.5">
+                <h2 className="font-mono text-sm font-semibold tracking-wider text-espresso">
+                  {monthKey.replace('-', ' / ')}
                 </h2>
-                <span className="font-mono text-xs text-muted">{items.length} 杯</span>
+                <span className="font-mono text-[10px] tracking-widest text-muted">
+                  {String(items.length).padStart(2, '0')} CUPS
+                </span>
               </div>
-              <div className="grid grid-cols-2 gap-4 pt-1">
+
+              {/* Clean compact 2-col editorial grid; tap opens full magazine poster */}
+              <div className="grid grid-cols-2 gap-3">
                 {items.map((drink) => (
                   <DrinkCard
                     key={drink.id}
                     drink={drink}
-                    onClick={() => onEditDrink(drink)}
+                    onClick={() => onSelectDrink(drink)}
                   />
                 ))}
               </div>
