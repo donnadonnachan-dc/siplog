@@ -1,0 +1,178 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme 1: 奶油手账色 (Scrapbook - default) */
+:root,
+[data-theme='scrapbook'] {
+  --c-paper: 250 246 240;
+  --c-card: 255 253 249;
+  --c-espresso: 58 50 44;
+  --c-cocoa: 140 94 60;
+  --c-latte: 182 137 99;
+  --c-milk: 232 218 203;
+  --c-muted: 133 122 113;
+  --c-blush: 242 198 194;
+  --c-matcha: 197 216 193;
+  --c-citrus: 244 215 161;
+  --tape-display: block;
+  --tape-color-1: rgba(244, 215, 161, 0.72);
+  --tape-color-2: rgba(242, 198, 194, 0.72);
+  --tape-color-3: rgba(197, 216, 193, 0.76);
+  --card-border-style: solid;
+  --paper-pattern:
+    radial-gradient(rgba(140, 94, 60, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(182, 137, 99, 0.05) 1px, transparent 1px);
+  --paper-size: 20px 20px;
+}
+
+/* Theme 2: 极简咖啡色 (Minimalist) */
+[data-theme='minimal'] {
+  --c-paper: 247 246 243;
+  --c-card: 255 255 255;
+  --c-espresso: 42 36 32;
+  --c-cocoa: 92 75 59;
+  --c-latte: 142 133 123;
+  --c-milk: 222 217 210;
+  --c-muted: 128 120 112;
+  --c-blush: 230 223 216;
+  --c-matcha: 217 212 205;
+  --c-citrus: 234 229 221;
+  --tape-display: none;
+  --card-border-style: solid;
+  --paper-pattern: none;
+  --paper-size: auto;
+}
+
+/* Theme 3: 韩系柔粉色 (Korean Cafe / Ins) */
+[data-theme='korean'] {
+  --c-paper: 252 248 247;
+  --c-card: 255 255 255;
+  --c-espresso: 92 75 74;
+  --c-cocoa: 194 128 128;
+  --c-latte: 166 147 159;
+  --c-milk: 241 224 223;
+  --c-muted: 152 134 134;
+  --c-blush: 245 215 214;
+  --c-matcha: 226 218 228;
+  --c-citrus: 249 231 224;
+  --tape-display: block;
+  --tape-color-1: rgba(245, 215, 214, 0.78);
+  --tape-color-2: rgba(226, 218, 228, 0.78);
+  --tape-color-3: rgba(249, 231, 224, 0.78);
+  --card-border-style: solid;
+  --paper-pattern: radial-gradient(rgba(194, 128, 128, 0.06) 1px, transparent 1px);
+  --paper-size: 22px 22px;
+}
+
+/* Theme 4: 复古茶馆色 (Retro Teahouse) */
+[data-theme='retro'] {
+  --c-paper: 243 236 216;
+  --c-card: 250 245 232;
+  --c-espresso: 62 47 35;
+  --c-cocoa: 168 74 59;
+  --c-latte: 110 123 82;
+  --c-milk: 203 185 148;
+  --c-muted: 120 105 84;
+  --c-blush: 224 195 162;
+  --c-matcha: 186 196 164;
+  --c-citrus: 232 214 172;
+  --tape-display: block;
+  --tape-color-1: rgba(203, 185, 148, 0.72);
+  --tape-color-2: rgba(168, 74, 59, 0.35);
+  --tape-color-3: rgba(110, 123, 82, 0.4);
+  --card-border-style: double;
+  --paper-pattern: repeating-linear-gradient(
+    0deg,
+    rgba(62, 47, 35, 0.025) 0px,
+    rgba(62, 47, 35, 0.025) 1px,
+    transparent 1px,
+    transparent 24px
+  );
+  --paper-size: 100% 24px;
+}
+
+/* Theme 5: 马卡龙色 (Macaron Kawaii) */
+[data-theme='macaron'] {
+  --c-paper: 255 252 246;
+  --c-card: 255 255 255;
+  --c-espresso: 78 65 82;
+  --c-cocoa: 224 122 148;
+  --c-latte: 140 191 171;
+  --c-milk: 242 222 232;
+  --c-muted: 148 134 152;
+  --c-blush: 249 205 213;
+  --c-matcha: 191 227 208;
+  --c-citrus: 252 235 167;
+  --tape-display: block;
+  --tape-color-1: rgba(249, 205, 213, 0.78);
+  --tape-color-2: rgba(191, 227, 208, 0.78);
+  --tape-color-3: rgba(217, 204, 240, 0.78);
+  --card-border-style: dashed;
+  --paper-pattern: radial-gradient(rgba(224, 122, 148, 0.08) 1.5px, transparent 1.5px);
+  --paper-size: 20px 20px;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: rgb(var(--c-paper));
+    color: rgb(var(--c-espresso));
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+}
+
+.bg-journal {
+  background-color: rgb(var(--c-paper));
+  background-image: var(--paper-pattern);
+  background-size: var(--paper-size);
+  background-position: 0 0, 10px 10px;
+}
+
+.dashed-divider {
+  border-top: 1.5px dashed rgb(var(--c-milk));
+}
+
+.tape-strip {
+  display: var(--tape-display);
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-2deg);
+  width: 48px;
+  height: 16px;
+  background: var(--tape-color-1);
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(58, 50, 44, 0.08);
+  pointer-events: none;
+}
+
+.tape-strip-pink {
+  background: var(--tape-color-2);
+  transform: translateX(-50%) rotate(2deg);
+}
+
+.tape-strip-mint {
+  background: var(--tape-color-3);
+  transform: translateX(-50%) rotate(-1.5deg);
+}
+
+.journal-card {
+  border-style: var(--card-border-style);
+  box-shadow:
+    0 2px 6px rgba(58, 50, 44, 0.05),
+    0 10px 24px -14px rgb(var(--c-cocoa) / 0.25);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.journal-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 10px rgba(58, 50, 44, 0.07),
+    0 14px 28px -14px rgb(var(--c-cocoa) / 0.32);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
