@@ -1,5 +1,13 @@
-const CACHE_NAME = 'siplog-v1';
-const PRECACHE = ['./', './index.html', './manifest.webmanifest'];
+const CACHE_NAME = 'siplog-v2';
+const PRECACHE = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './illustrations/milk_tea.webp',
+  './illustrations/coffee.webp',
+  './illustrations/fruit_tea.webp',
+  './illustrations/other.webp',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -145,7 +145,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
               <p className="mt-1 text-xs text-muted">拍下的饮品会自动出现在这里</p>
             </div>
             <img
-              src="./illustrations/coffee.jpg"
+              src="./illustrations/coffee.webp"
               alt="SipLog"
               className="h-20 w-20 rounded-2xl object-cover shadow-sm transition-transform duration-300 group-hover:scale-105"
             />
@@ -183,7 +183,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         </p>
         <div className="mt-2.5 flex items-center gap-3.5">
           <img
-            src="./illustrations/milk_tea.jpg"
+            src="./illustrations/milk_tea.webp"
             alt=""
             className="h-12 w-12 shrink-0 rounded-xl border border-card/80 object-cover shadow-sm"
           />

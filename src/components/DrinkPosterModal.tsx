@@ -1,4 +1,3 @@
-import { toPng } from 'html-to-image';
 import { Calendar, Download, Edit3, Heart, Share2, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
@@ -40,6 +39,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
     setExporting(true);
     setTip(null);
     try {
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
       const a = document.createElement('a');
       a.download = `siplog-${template}-${drink.collectionNo}-${drink.drinkName}.png`;
@@ -60,6 +60,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
     setExporting(true);
     setTip(null);
     try {
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
       const result = await shareOrDownloadPng(
         dataUrl,
@@ -135,6 +136,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
               <p className="mt-0.5 text-[11px] text-[#8E8277]">
                 {drink.brandName ? `${drink.brandName} · ` : ''}
                 {dateDot}
+                {drink.tags.length > 0 ? ` · ${drink.tags.join(' / ')}` : ''}
               </p>
               {drink.note?.trim() && (
                 <p className="mt-2 text-xs leading-relaxed text-[#514237]">
@@ -299,6 +301,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 </h3>
                 <p className="mt-0.5 truncate text-xs text-[#8E8277]">
                   {drink.brandName || '自制 / 其他'} · {meta.label}
+                  {drink.tags.length > 0 ? ` · ${drink.tags.slice(0, 2).join(' ')}` : ''}
                 </p>
               </div>
               {typeof drink.priceMinor === 'number' && (

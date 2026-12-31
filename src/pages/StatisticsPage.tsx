@@ -158,7 +158,7 @@ export function StatisticsPage() {
       {records.length === 0 ? (
         <section className="rounded-[22px] border border-dashed border-espresso/15 bg-card px-6 py-9 text-center">
           <img
-            src="./illustrations/fruit_tea.jpg"
+            src="./illustrations/fruit_tea.webp"
             alt=""
             className="mx-auto h-20 w-20 rounded-2xl object-cover shadow-sm"
           />

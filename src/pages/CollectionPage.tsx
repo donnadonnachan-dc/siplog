@@ -195,7 +195,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
       {records.length === 0 ? (
         <div className="rounded-[22px] border border-dashed border-espresso/15 bg-card p-8 text-center">
           <img
-            src="./illustrations/milk_tea.jpg"
+            src="./illustrations/milk_tea.webp"
             alt=""
             className="mx-auto h-20 w-20 rounded-2xl object-cover shadow-sm"
           />

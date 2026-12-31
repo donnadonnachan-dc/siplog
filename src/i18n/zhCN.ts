@@ -16,7 +16,7 @@ export const CATEGORY_META: Record<
     emoji: '🧋',
     badgeBg: 'bg-milk/70 text-cocoa',
     cardBg: 'bg-[#F5EADF]',
-    illustration: './illustrations/milk_tea.jpg',
+    illustration: './illustrations/milk_tea.webp',
     tapeClass: 'tape-strip',
   },
   coffee: {
@@ -24,7 +24,7 @@ export const CATEGORY_META: Record<
     emoji: '☕',
     badgeBg: 'bg-[#E5D5C5] text-espresso',
     cardBg: 'bg-[#EFE3D6]',
-    illustration: './illustrations/coffee.jpg',
+    illustration: './illustrations/coffee.webp',
     tapeClass: 'tape-strip tape-strip-pink',
   },
   fruit_tea: {
@@ -32,7 +32,7 @@ export const CATEGORY_META: Record<
     emoji: '🍋',
     badgeBg: 'bg-citrus/50 text-[#7A5416]',
     cardBg: 'bg-[#FBF0D9]',
-    illustration: './illustrations/fruit_tea.jpg',
+    illustration: './illustrations/fruit_tea.webp',
     tapeClass: 'tape-strip',
   },
   other: {
@@ -40,7 +40,7 @@ export const CATEGORY_META: Record<
     emoji: '🥤',
     badgeBg: 'bg-matcha/50 text-[#3F5D3A]',
     cardBg: 'bg-[#EAF1E8]',
-    illustration: './illustrations/other.jpg',
+    illustration: './illustrations/other.webp',
     tapeClass: 'tape-strip tape-strip-mint',
   },
 };

@@ -1,6 +1,7 @@
-import { Camera, ImagePlus, Trash2, X } from 'lucide-react';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { deleteDrinkRecord, saveDrinkRecord } from '../db/database';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Camera, ImagePlus, Plus, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { db, deleteDrinkRecord, saveDrinkRecord } from '../db/database';
 import { APP_TEXT, CATEGORY_META } from '../i18n/zhCN';
 import type { DrinkCategory, DrinkRecord } from '../types/drink';
 import { DrinkPhotoImg } from './DrinkPhotoImg';
@@ -12,6 +13,7 @@ interface RecordModalProps {
 }
 
 const CATEGORIES: DrinkCategory[] = ['milk_tea', 'coffee', 'fruit_tea', 'other'];
+const PRESET_TAGS = ['少糖', '三分糖', '不另加糖', '去冰', '少冰', '温热', '加珍珠', '换燕麦奶'];
 
 function todayString(): string {
   const d = new Date();
@@ -27,6 +29,8 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
   const [brandName, setBrandName] = useState('');
   const [date, setDate] = useState(todayString());
   const [priceInput, setPriceInput] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [customTagInput, setCustomTagInput] = useState('');
   const [note, setNote] = useState('');
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -37,11 +41,80 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
+  // Pull historical records for recent brands, drinks, and custom tags
+  const historyRecords = useLiveQuery(
+    () => db.records.orderBy('createdAt').reverse().toArray(),
+    [],
+    []
+  );
+
+  const recentBrands = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const r of historyRecords) {
+      const b = r.brandName?.trim();
+      if (!b) continue;
+      const norm = b.toLowerCase();
+      if (!seen.has(norm)) {
+        seen.add(norm);
+        list.push(b);
+        if (list.length >= 6) break;
+      }
+    }
+    return list;
+  }, [historyRecords]);
+
+  const recentDrinks = useMemo(() => {
+    const targetBrand = brandName.trim().toLowerCase();
+    const seen = new Set<string>();
+    const prioritized: { name: string; brand?: string; category: DrinkCategory }[] = [];
+
+    const pushUnique = (r: DrinkRecord) => {
+      const dn = r.drinkName.trim();
+      if (!dn) return;
+      const key = dn.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        prioritized.push({ name: dn, brand: r.brandName, category: r.category });
+      }
+    };
+
+    if (targetBrand) {
+      for (const r of historyRecords) {
+        if ((r.brandName ?? '').trim().toLowerCase() === targetBrand) {
+          pushUnique(r);
+          if (prioritized.length >= 5) break;
+        }
+      }
+    }
+    for (const r of historyRecords) {
+      if (prioritized.length >= 5) break;
+      pushUnique(r);
+    }
+    return prioritized;
+  }, [historyRecords, brandName]);
+
+  const availableTags = useMemo(() => {
+    const set = new Set<string>(PRESET_TAGS);
+    for (const r of historyRecords) {
+      for (const t of r.tags ?? []) {
+        if (t.trim()) set.add(t.trim());
+        if (set.size >= 14) break;
+      }
+      if (set.size >= 14) break;
+    }
+    for (const t of tags) {
+      if (t.trim()) set.add(t.trim());
+    }
+    return [...set];
+  }, [historyRecords, tags]);
+
   useEffect(() => {
     if (!open) return;
     setError(null);
     setPhotoFile(null);
     setRemoveExistingPhoto(false);
+    setCustomTagInput('');
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       setPreviewUrl(null);
@@ -57,6 +130,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
           ? (editingDrink.priceMinor / 100).toFixed(2)
           : ''
       );
+      setTags(editingDrink.tags ?? []);
       setNote(editingDrink.note ?? '');
     } else {
       setCategory('milk_tea');
@@ -64,12 +138,33 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
       setBrandName('');
       setDate(todayString());
       setPriceInput('');
+      setTags([]);
       setNote('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editingDrink]);
 
   if (!open) return null;
+
+  const toggleTag = (tag: string) => {
+    setTags((prev) => (prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]));
+  };
+
+  const handleAddCustomTag = () => {
+    const cleaned = customTagInput.trim();
+    if (!cleaned) return;
+    if (!tags.includes(cleaned)) {
+      setTags((prev) => [...prev, cleaned]);
+    }
+    setCustomTagInput('');
+  };
+
+  const handleTagKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleAddCustomTag();
+    }
+  };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -104,6 +199,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
         category,
         drinkName,
         brandName,
+        tags,
         priceInput,
         note,
         photoFile,
@@ -167,7 +263,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
         </div>
 
         {/* Scrollable editorial content */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-6 pt-2">
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 pb-6 pt-2">
           <input
             ref={cameraInputRef}
             type="file"
@@ -218,6 +314,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
                   </p>
                   <p className="truncate text-[11px] text-muted">
                     {brandName.trim() || 'SipLog'}
+                    {tags.length > 0 ? ` · ${tags.join(' / ')}` : ''}
                   </p>
                 </div>
                 <span className="shrink-0 text-[11px] tracking-wider tabular-nums text-muted">
@@ -225,7 +322,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
                 </span>
               </div>
               {note.trim() && (
-                <p className="mt-2 border-t border-espresso/[0.08] px-1 pt-2 text-[11px] leading-relaxed text-espresso/80">
+                <p className="mt-2 border-t border-espresso/[0.08] px-1 pt-2 text-xs leading-relaxed text-espresso/85">
                   “{note.trim()}”
                 </p>
               )}
@@ -265,7 +362,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
           {/* Sleek category pills */}
           <div>
             <p className="text-[11px] font-medium tracking-wider text-muted">分类</p>
-            <div className="mt-2 flex gap-2 overflow-x-auto pb-0.5">
+            <div className="mt-1.5 flex gap-2 overflow-x-auto pb-0.5">
               {CATEGORIES.map((key) => {
                 const meta = CATEGORY_META[key];
                 const active = category === key;
@@ -292,8 +389,8 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
             </div>
           </div>
 
-          {/* Editorial underline inputs (stationery feel, no heavy web boxes) */}
-          <div className="space-y-4 rounded-2xl border border-espresso/[0.07] bg-card px-4 py-4">
+          {/* Editorial underline inputs + Brand/Drink history quick picks */}
+          <div className="space-y-3.5 rounded-2xl border border-espresso/[0.07] bg-card px-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
                 <span className="text-[11px] tracking-wider text-muted">饮品名称 *</span>
@@ -316,6 +413,60 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
                 />
               </label>
             </div>
+
+            {/* Historical brand & drink quick-select chips */}
+            {(recentBrands.length > 0 || recentDrinks.length > 0) && (
+              <div className="space-y-2 pt-0.5">
+                {recentBrands.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-muted">常喝品牌：</span>
+                    {recentBrands.map((b) => {
+                      const active = brandName.trim().toLowerCase() === b.toLowerCase();
+                      return (
+                        <button
+                          key={b}
+                          type="button"
+                          onClick={() => setBrandName(b)}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] transition-colors ${
+                            active
+                              ? 'bg-espresso text-white'
+                              : 'bg-surface text-espresso/85 hover:bg-milk/50'
+                          }`}
+                        >
+                          {b}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {recentDrinks.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] text-muted">历史饮品：</span>
+                    {recentDrinks.map((d) => {
+                      const active = drinkName.trim().toLowerCase() === d.name.toLowerCase();
+                      return (
+                        <button
+                          key={d.name}
+                          type="button"
+                          onClick={() => {
+                            setDrinkName(d.name);
+                            if (!brandName.trim() && d.brand) setBrandName(d.brand);
+                            setCategory(d.category);
+                          }}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] transition-colors ${
+                            active
+                              ? 'bg-espresso text-white'
+                              : 'bg-surface text-espresso/85 hover:bg-milk/50'
+                          }`}
+                        >
+                          {d.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
               <label className="block border-b border-espresso/12 pb-1.5 focus-within:border-cocoa">
@@ -340,7 +491,51 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
               </label>
             </div>
 
-            <label className="block">
+            {/* Taste Tags (multi-select + custom tag) */}
+            <div>
+              <span className="text-[11px] tracking-wider text-muted">口味标签（可多选）</span>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {availableTags.map((tag) => {
+                  const active = tags.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => toggleTag(tag)}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                        active
+                          ? 'bg-espresso text-white'
+                          : 'border border-espresso/10 bg-paper/70 text-muted'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={customTagInput}
+                  onChange={(e) => setCustomTagInput(e.target.value)}
+                  onKeyDown={handleTagKeyDown}
+                  placeholder="自定义标签，如：微冰 / 大杯"
+                  className="flex-1 rounded-full border border-espresso/10 bg-paper/60 px-3 py-1 text-xs text-espresso placeholder:text-muted/55 focus:border-cocoa focus:outline-none"
+                />
+                {customTagInput.trim() && (
+                  <button
+                    type="button"
+                    onClick={handleAddCustomTag}
+                    className="inline-flex items-center gap-0.5 rounded-full bg-espresso px-2.5 py-1 text-[11px] font-medium text-white active:scale-95"
+                  >
+                    <Plus className="h-3 w-3" />
+                    添加
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <label className="block border-t border-espresso/[0.08] pt-3">
               <span className="text-[11px] tracking-wider text-muted">{APP_TEXT.form.note}</span>
               <textarea
                 rows={2}

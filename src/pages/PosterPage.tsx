@@ -1,5 +1,4 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { toPng } from 'html-to-image';
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, Share2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -111,6 +110,7 @@ export function PosterPage() {
     setExporting(true);
     setMessage(null);
     try {
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(posterRef.current, {
         cacheBust: true,
         pixelRatio: 2,
@@ -137,6 +137,7 @@ export function PosterPage() {
     setExporting(true);
     setMessage(null);
     try {
+      const { toPng } = await import('html-to-image');
       const dataUrl = await toPng(posterRef.current, {
         cacheBust: true,
         pixelRatio: 2,
@@ -263,17 +264,17 @@ export function PosterPage() {
           {photoRecords.length === 0 ? (
             <div className="grid grid-cols-3 gap-1">
               <img
-                src="./illustrations/milk_tea.jpg"
+                src="./illustrations/milk_tea.webp"
                 alt=""
                 className="col-span-2 row-span-2 h-44 w-full object-cover"
               />
               <img
-                src="./illustrations/coffee.jpg"
+                src="./illustrations/coffee.webp"
                 alt=""
                 className="h-[86px] w-full object-cover"
               />
               <img
-                src="./illustrations/fruit_tea.jpg"
+                src="./illustrations/fruit_tea.webp"
                 alt=""
                 className="h-[86px] w-full object-cover"
               />

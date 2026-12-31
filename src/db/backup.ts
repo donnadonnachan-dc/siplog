@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import type { AppMeta, Brand, DrinkPhoto, DrinkRecord, Settings } from '../types/drink';
 import { db, ensureMeta } from './database';
 
@@ -26,6 +25,7 @@ function todayCompact(): string {
 }
 
 export async function exportBackupZip(): Promise<{ recordCount: number; photoCount: number }> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   const [meta, settings, brands, records, photos] = await Promise.all([
     ensureMeta(),
@@ -85,6 +85,7 @@ export async function exportBackupZip(): Promise<{ recordCount: number; photoCou
 export async function importBackupZip(
   file: File
 ): Promise<{ recordCount: number; photoCount: number }> {
+  const { default: JSZip } = await import('jszip');
   const zip = await JSZip.loadAsync(file);
   const dataFile = zip.file('data.json');
   if (!dataFile) {
