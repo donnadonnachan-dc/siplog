@@ -6,21 +6,59 @@ import {
   Image as ImageIcon,
   Palette,
   ShieldAlert,
+  Smartphone,
   Trash2,
   Upload,
 } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { clearAllData, exportBackupZip, importBackupZip } from '../db/backup';
 import { db } from '../db/database';
 import { APP_TEXT } from '../i18n/zhCN';
 import { applyTheme, getSavedTheme, THEMES, type ThemeId } from '../theme/themes';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export function ProfilePage() {
   const [theme, setTheme] = useState<ThemeId>(() => getSavedTheme());
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [installTip, setInstallTip] = useState<string | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(standalone);
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const res = await installPrompt.userChoice;
+      if (res.outcome === 'accepted') {
+        setInstallTip('已添加到主屏幕');
+        setInstallPrompt(null);
+      }
+      return;
+    }
+    setInstallTip(
+      'iPhone 请点 Safari 底部分享按钮 →「添加到主屏幕」；安卓请点浏览器菜单 →「添加到主屏幕」。如已有记录，建议先导出 ZIP 备份再导入桌面图标中。'
+    );
+  };
 
   const meta = useLiveQuery(() => db.meta.get('default'));
   const totalRecords = useLiveQuery(() => db.records.count(), [], 0);
@@ -109,6 +147,35 @@ export function ProfilePage() {
         </div>
         <ChevronRight className="h-4 w-4 text-muted" />
       </Link>
+
+      {/* Install PWA to Home Screen */}
+      {!isStandalone && (
+        <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FAF2EA] text-espresso">
+                <Smartphone className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-espresso">安装到桌面</p>
+                <p className="text-[11px] text-muted">全屏体验像原生 App，离线也能打开</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="shrink-0 rounded-full bg-espresso px-3.5 py-1.5 text-[11px] font-medium text-white active:scale-95"
+            >
+              添加
+            </button>
+          </div>
+          {installTip && (
+            <p className="mt-2.5 rounded-xl bg-[#FAF2EA] px-3 py-2 text-[11px] leading-relaxed text-espresso/85">
+              {installTip}
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Local Data Backup */}
       <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">

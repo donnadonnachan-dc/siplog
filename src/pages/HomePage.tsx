@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
+import { useState } from 'react';
 import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
+import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
 
 interface HomePageProps {
@@ -20,6 +22,8 @@ function getDynamicGreeting(): string {
 }
 
 export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+
   const records = useLiveQuery(
     () => db.records.orderBy('createdAt').reverse().toArray(),
     [],
@@ -52,14 +56,16 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
   const topDrink = [...drinkFreq.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
   const topBrand = [...brandFreq.values()].sort((a, b) => b.count - a.count)[0]?.name;
 
-  // Monthly calendar data: map day number -> first drink record on that day
+  // Monthly calendar data: support MULTIPLE drinks per day
   const firstWeekday = new Date(year, monthIdx, 1).getDay();
   const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
-  const dayRecordMap = new Map<number, DrinkRecord>();
+  const dayRecordMap = new Map<number, DrinkRecord[]>();
   monthRecords.forEach((r) => {
     const day = Number(r.date.slice(8, 10));
-    if (!Number.isNaN(day) && !dayRecordMap.has(day)) {
-      dayRecordMap.set(day, r);
+    if (!Number.isNaN(day)) {
+      const list = dayRecordMap.get(day) ?? [];
+      list.push(r);
+      dayRecordMap.set(day, list);
     }
   });
   const calendarCells: (number | null)[] = [
@@ -68,6 +74,15 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
   ];
   const loggedDaysCount = dayRecordMap.size;
   const latestWithPhoto = records.find((r) => Boolean(r.photoId));
+  const selectedDayDrinks = selectedDay ? dayRecordMap.get(selectedDay) ?? [] : [];
+
+  const handleDayClick = (day: number, dayDrinks: DrinkRecord[]) => {
+    if (dayDrinks.length === 1) {
+      onEditDrink(dayDrinks[0]);
+      return;
+    }
+    setSelectedDay(day);
+  };
 
   return (
     <div className="space-y-4 pb-24">
@@ -89,7 +104,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         </button>
       </header>
 
-      {/* Dynamic Hero Photo (shows latest user drink photo, falls back to illustration) */}
+      {/* Dynamic Hero Photo */}
       <section
         onClick={() => (latestWithPhoto ? onEditDrink(latestWithPhoto) : onAddClick())}
         className="group relative cursor-pointer overflow-hidden rounded-[22px] border border-espresso/[0.06] bg-card shadow-[0_8px_24px_-16px_rgba(42,36,32,0.16)]"
@@ -170,14 +185,14 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         </div>
       </section>
 
-      {/* Monthly Drink Calendar View (replacing Recent Drinks) */}
+      {/* Monthly Drink Calendar View (supports multiple drinks per day) */}
       <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-4 py-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.18)]">
         <div className="flex items-baseline justify-between">
           <h2 className="text-xs font-semibold tracking-wide text-espresso">
             {year}年{monthNum}月 · 饮品日历
           </h2>
           <span className="font-mono text-[10px] text-muted">
-            已喝 {loggedDaysCount} 天
+            已喝 {loggedDaysCount} 天 · {monthRecords.length} 杯
           </span>
         </div>
 
@@ -189,25 +204,30 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
           ))}
           {calendarCells.map((day, idx) => {
             if (day === null) return <span key={`empty-${idx}`} />;
-            const record = dayRecordMap.get(day);
+            const dayDrinks = dayRecordMap.get(day);
             const isToday = day === now.getDate();
 
-            return record ? (
+            return dayDrinks && dayDrinks.length > 0 ? (
               <button
                 key={day}
                 type="button"
-                onClick={() => onEditDrink(record)}
-                aria-label={`${monthNum}月${day}日 ${record.drinkName}`}
-                className="mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-cocoa font-mono text-[11px] font-bold text-white shadow-sm transition-transform active:scale-90"
+                onClick={() => handleDayClick(day, dayDrinks)}
+                aria-label={`${monthNum}月${day}日 ${dayDrinks.length} 杯`}
+                className="relative mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-espresso font-mono text-[11px] font-bold text-white shadow-sm transition-transform active:scale-90"
               >
                 {day}
+                {dayDrinks.length > 1 && (
+                  <span className="absolute -right-1 -top-1 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-cocoa px-1 font-mono text-[8px] font-bold text-white ring-1 ring-card">
+                    {dayDrinks.length}
+                  </span>
+                )}
               </button>
             ) : (
               <span
                 key={day}
                 className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full font-mono text-[11px] ${
                   isToday
-                    ? 'border border-cocoa/40 font-semibold text-cocoa'
+                    ? 'border border-espresso/35 font-semibold text-espresso'
                     : 'text-muted/75'
                 }`}
               >
@@ -217,6 +237,75 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
           })}
         </div>
       </section>
+
+      {/* Multi-drink day selector sheet */}
+      {selectedDay !== null && (
+        <div
+          className="fixed inset-0 z-40 flex items-end justify-center bg-espresso/45 backdrop-blur-[3px]"
+          onClick={() => setSelectedDay(null)}
+        >
+          <div
+            className="animate-sheet-up w-full max-w-[480px] rounded-t-[26px] bg-paper p-5 pb-8 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.18em] text-muted">
+                  {year}.{String(monthNum).padStart(2, '0')}.{String(selectedDay).padStart(2, '0')}
+                </p>
+                <h3 className="text-sm font-bold text-espresso">
+                  这一天喝了 {selectedDayDrinks.length} 杯
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedDay(null)}
+                aria-label="关闭"
+                className="rounded-full bg-espresso/[0.06] p-1.5 text-espresso"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-3.5 space-y-2">
+              {selectedDayDrinks.map((drink) => {
+                const meta = CATEGORY_META[drink.category];
+                return (
+                  <button
+                    key={drink.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedDay(null);
+                      onEditDrink(drink);
+                    }}
+                    className="flex w-full items-center gap-3 rounded-2xl border border-espresso/[0.06] bg-card p-2.5 text-left shadow-sm transition-transform active:scale-[0.98]"
+                  >
+                    <DrinkPhotoImg
+                      photoId={drink.photoId}
+                      category={drink.category}
+                      alt={drink.drinkName}
+                      className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-espresso">
+                        {drink.drinkName}
+                      </p>
+                      <p className="truncate text-[11px] text-muted">
+                        {drink.brandName || '自制'} · {meta.label}
+                      </p>
+                    </div>
+                    {typeof drink.priceMinor === 'number' && (
+                      <span className="shrink-0 font-mono text-xs font-medium text-cocoa">
+                        {formatPriceMinor(drink.priceMinor, drink.currency)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
