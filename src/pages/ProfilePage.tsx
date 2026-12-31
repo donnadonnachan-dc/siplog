@@ -27,7 +27,8 @@ export function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installTip, setInstallTip] = useState<string | null>(null);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+  const [exportedInGuide, setExportedInGuide] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
 
@@ -45,19 +46,21 @@ export function ProfilePage() {
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
 
-  const handleInstallClick = async () => {
+  const handleInstallClick = () => {
+    setExportedInGuide(false);
+    setInstallModalOpen(true);
+  };
+
+  const handleTriggerNativeInstall = async () => {
     if (installPrompt) {
       await installPrompt.prompt();
       const res = await installPrompt.userChoice;
       if (res.outcome === 'accepted') {
-        setInstallTip('已添加到主屏幕');
+        setStatusMsg('已添加到主屏幕');
         setInstallPrompt(null);
+        setInstallModalOpen(false);
       }
-      return;
     }
-    setInstallTip(
-      'iPhone 请点 Safari 底部分享按钮 →「添加到主屏幕」；安卓请点浏览器菜单 →「添加到主屏幕」。如已有记录，建议先导出 ZIP 备份再导入桌面图标中。'
-    );
   };
 
   const meta = useLiveQuery(() => db.meta.get('default'));
@@ -169,12 +172,87 @@ export function ProfilePage() {
               添加
             </button>
           </div>
-          {installTip && (
-            <p className="mt-2.5 rounded-xl bg-[#FAF2EA] px-3 py-2 text-[11px] leading-relaxed text-espresso/85">
-              {installTip}
-            </p>
-          )}
         </section>
+      )}
+
+      {/* Serious 3-step Backup & Install Guide Modal */}
+      {installModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/50 px-5 backdrop-blur-[3px]"
+          onClick={() => setInstallModalOpen(false)}
+        >
+          <div
+            className="animate-pop-in w-full max-w-[360px] space-y-3.5 rounded-[24px] bg-card p-5 text-espresso shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <p className="font-mono text-[10px] tracking-[0.18em] text-red-600">
+                IMPORTANT · 数据安全提示
+              </p>
+              <h3 className="mt-1 text-base font-bold text-espresso">
+                添加到桌面，请先完成备份
+              </h3>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                部分手机（尤其 iPhone Safari）的「浏览器」与「桌面图标」数据互相独立。
+                未备份直接迁移，打开桌面图标可能会是空白的。
+              </p>
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              <div className="rounded-2xl border border-espresso/10 bg-[#FAF2EA] p-3">
+                <p className="font-semibold text-espresso">第 1 步 · 先导出 ZIP 备份</p>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  当前共有 {totalRecords} 杯记录，点击下方按钮保存到手机文件。
+                </p>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={async () => {
+                    await handleExport();
+                    setExportedInGuide(true);
+                  }}
+                  className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-espresso py-2 text-[11px] font-medium text-white active:scale-[0.98] disabled:opacity-60"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  {exportedInGuide ? '已导出 ZIP 备份 ✓' : '立即导出 ZIP 备份'}
+                </button>
+              </div>
+
+              <div className="rounded-2xl border border-espresso/10 bg-paper p-3">
+                <p className="font-semibold text-espresso">第 2 步 · 添加到桌面</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                  • iPhone：Safari 底部分享 →「添加到主屏幕」
+                  <br />• 安卓：建议使用 Chrome / Edge →「安装应用」
+                </p>
+                {installPrompt && (
+                  <button
+                    type="button"
+                    onClick={handleTriggerNativeInstall}
+                    className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-espresso/20 bg-card py-2 text-[11px] font-medium text-espresso active:scale-[0.98]"
+                  >
+                    <Smartphone className="h-3.5 w-3.5" />
+                    立即安装到桌面
+                  </button>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-espresso/10 bg-paper p-3">
+                <p className="font-semibold text-espresso">第 3 步 · 在桌面图标中恢复</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                  打开桌面新图标 → 进入「我的」→ 点「导入备份恢复（ZIP）」，选中刚才的文件即可完整找回。
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setInstallModalOpen(false)}
+              className="w-full rounded-full border border-espresso/12 py-2.5 text-xs font-medium text-muted active:bg-paper"
+            >
+              我已了解，关闭
+            </button>
+          </div>
+        </div>
       )}
 
       {/* Local Data Backup */}

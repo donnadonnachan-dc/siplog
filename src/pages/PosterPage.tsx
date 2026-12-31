@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { toPng } from 'html-to-image';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Download, Share2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
 import { APP_TEXT, CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkCategory } from '../types/drink';
+import { shareOrDownloadPng } from '../utils/share';
 
 const WEEKDAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
@@ -98,6 +99,36 @@ export function PosterPage() {
       setMessage('海报已导出为 PNG 图片');
     } catch {
       setMessage('导出失败，请稍后重试（或截图保存）');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleSharePng = async () => {
+    if (!posterRef.current) return;
+    setExporting(true);
+    setMessage(null);
+    try {
+      const dataUrl = await toPng(posterRef.current, {
+        cacheBust: true,
+        pixelRatio: 2,
+      });
+      const filename =
+        mode === 'monthly'
+          ? `siplog-poster-${monthStr}.png`
+          : `siplog-poster-${yearStr}.png`;
+      const result = await shareOrDownloadPng(
+        dataUrl,
+        filename,
+        mode === 'monthly' ? `${yearStr}年${monthNum}月饮品手记` : `${yearStr}年度饮品报告`
+      );
+      setMessage(
+        result === 'shared'
+          ? '已打开分享面板，可发给微信好友或小红书'
+          : '海报已保存，可直接发给微信好友或发小红书'
+      );
+    } catch {
+      setMessage('分享失败，请先保存 PNG 图片');
     } finally {
       setExporting(false);
     }
@@ -336,15 +367,26 @@ export function PosterPage() {
         <p className="text-center text-xs font-medium text-cocoa">{message}</p>
       )}
 
-      <button
-        type="button"
-        disabled={exporting}
-        onClick={handleExportPng}
-        className="flex w-full items-center justify-center gap-2 rounded-full bg-espresso py-3.5 text-sm font-medium tracking-wide text-white shadow-[0_8px_20px_-8px_rgba(62,53,47,0.45)] transition-transform active:scale-[0.98] disabled:opacity-60"
-      >
-        <Download className="h-4 w-4" />
-        {exporting ? '正在生成 PNG...' : APP_TEXT.poster.exportPng}
-      </button>
+      <div className="grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={handleExportPng}
+          className="flex items-center justify-center gap-1.5 rounded-full border border-espresso/15 bg-card py-3 text-xs font-medium text-espresso transition-transform active:scale-[0.98] disabled:opacity-60"
+        >
+          <Download className="h-4 w-4" />
+          保存 PNG
+        </button>
+        <button
+          type="button"
+          disabled={exporting}
+          onClick={handleSharePng}
+          className="flex items-center justify-center gap-1.5 rounded-full bg-espresso py-3 text-xs font-medium tracking-wide text-white shadow-[0_8px_20px_-8px_rgba(62,53,47,0.45)] transition-transform active:scale-[0.98] disabled:opacity-60"
+        >
+          <Share2 className="h-4 w-4" />
+          分享微信 / 小红书
+        </button>
+      </div>
     </div>
   );
 }

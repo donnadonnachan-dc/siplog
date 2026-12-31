@@ -1,8 +1,9 @@
 import { toPng } from 'html-to-image';
-import { Calendar, Download, Edit3, Heart, X } from 'lucide-react';
+import { Calendar, Download, Edit3, Heart, Share2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
+import { shareOrDownloadPng } from '../utils/share';
 import { CARD_TEMPLATES, type CardTemplateId } from './cardTemplates';
 import { DrinkPhotoImg } from './DrinkPhotoImg';
 
@@ -49,6 +50,29 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
       setTip('已保存收藏海报');
     } catch {
       setTip('导出失败，请稍后重试');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleShare = async () => {
+    if (!cardRef.current) return;
+    setExporting(true);
+    setTip(null);
+    try {
+      const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
+      const result = await shareOrDownloadPng(
+        dataUrl,
+        `siplog-${template}-${drink.collectionNo}-${drink.drinkName}.png`,
+        `${drink.drinkName} · SipLog`
+      );
+      setTip(
+        result === 'shared'
+          ? '已打开系统分享，可发微信或小红书'
+          : '已保存图片，可直接发微信或小红书'
+      );
+    } catch {
+      setTip('分享失败，请点左侧保存图片');
     } finally {
       setExporting(false);
     }
@@ -370,15 +394,26 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
 
         {tip && <p className="text-center text-xs font-medium text-white">{tip}</p>}
 
-        <button
-          type="button"
-          disabled={exporting}
-          onClick={handleExport}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#514237] py-3 text-xs font-medium tracking-wide text-[#FAF4EA] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
-        >
-          <Download className="h-3.5 w-3.5" />
-          {exporting ? '正在生成...' : '保存这张收藏海报'}
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={handleExport}
+            className="flex items-center justify-center gap-1.5 rounded-full bg-white/95 py-2.5 text-xs font-medium text-[#3E352F] shadow-sm transition-transform active:scale-[0.98] disabled:opacity-60"
+          >
+            <Download className="h-3.5 w-3.5" />
+            保存图片
+          </button>
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={handleShare}
+            className="flex items-center justify-center gap-1.5 rounded-full bg-[#514237] py-2.5 text-xs font-medium text-[#FAF4EA] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            分享
+          </button>
+        </div>
       </div>
     </div>
   );
