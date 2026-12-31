@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowUpDown, LayoutGrid, List, Search } from 'lucide-react';
+import { ArrowUpDown, Grid3X3, LayoutGrid, List, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DrinkPhotoImg } from '../components/DrinkPhotoImg';
 import { db } from '../db/database';
@@ -8,7 +8,7 @@ import type { DrinkCategory, DrinkRecord } from '../types/drink';
 
 type FilterKey = 'all' | DrinkCategory;
 type SortMode = 'newest' | 'oldest' | 'price';
-type ViewMode = 'grid' | 'list';
+type ViewMode = 'grid' | 'wall' | 'list';
 
 interface CollectionPageProps {
   onSelectDrink: (drink: DrinkRecord) => void;
@@ -169,12 +169,22 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                aria-label="网格视图"
+                aria-label="杂志网格"
                 className={`rounded-md p-1 transition-colors ${
                   viewMode === 'grid' ? 'bg-espresso/10 text-espresso' : 'text-muted'
                 }`}
               >
                 <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('wall')}
+                aria-label="照片墙"
+                className={`rounded-md p-1 transition-colors ${
+                  viewMode === 'wall' ? 'bg-espresso/10 text-espresso' : 'text-muted'
+                }`}
+              >
+                <Grid3X3 className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
@@ -255,6 +265,25 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                       </article>
                     );
                   })}
+                </div>
+              ) : viewMode === 'wall' ? (
+                <div className="grid grid-cols-3 gap-1.5">
+                  {items.map((drink) => (
+                    <button
+                      key={drink.id}
+                      type="button"
+                      onClick={() => onSelectDrink(drink)}
+                      aria-label={`${drink.drinkName} ${formatDateCN(drink.date)}`}
+                      className="group relative overflow-hidden rounded-xl bg-surface active:scale-95"
+                    >
+                      <DrinkPhotoImg
+                        photoId={drink.photoId}
+                        category={drink.category}
+                        alt={drink.drinkName}
+                        className="aspect-square w-full rounded-none object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </button>
+                  ))}
                 </div>
               ) : (
                 <div className="divide-y divide-espresso/[0.08] overflow-hidden rounded-2xl border border-espresso/[0.06] bg-card">
