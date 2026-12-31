@@ -160,6 +160,53 @@ export function PosterPage() {
           />
         </div>
 
+        {/* Monthly Calendar View */}
+        {mode === 'monthly' && (() => {
+          const year = now.getFullYear();
+          const monthIdx = now.getMonth();
+          const firstWeekday = new Date(year, monthIdx, 1).getDay(); // 0=Sun
+          const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+          const daySet = new Set(
+            scoped.map((r) => Number(r.date.slice(8, 10))).filter((d) => !Number.isNaN(d))
+          );
+          const cells: (number | null)[] = [
+            ...Array.from({ length: firstWeekday }, () => null),
+            ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+          ];
+          const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+
+          return (
+            <div className="mt-5 rounded-2xl bg-paper p-3">
+              <p className="mb-2 text-center text-[10px] font-medium tracking-wider text-muted">
+                本月饮品日历
+              </p>
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px]">
+                {weekdays.map((w) => (
+                  <span key={w} className="text-muted/80">
+                    {w}
+                  </span>
+                ))}
+                {cells.map((day, idx) =>
+                  day === null ? (
+                    <span key={`empty-${idx}`} />
+                  ) : (
+                    <span
+                      key={day}
+                      className={`mx-auto flex h-6 w-6 items-center justify-center rounded-full font-mono text-[10px] ${
+                        daySet.has(day)
+                          ? 'bg-cocoa font-bold text-white shadow-sm'
+                          : 'text-muted/70'
+                      }`}
+                    >
+                      {day}
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+          );
+        })()}
+
         <p className="mt-5 text-center font-mono text-[10px] text-muted">
           SipLog · 一杯一记 · 把回忆留下来
         </p>

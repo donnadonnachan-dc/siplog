@@ -43,7 +43,9 @@ export function DrinkCard({ drink, compact = false, onClick }: DrinkCardProps) {
             {formatPriceMinor(drink.priceMinor, drink.currency)}
           </span>
         ) : (
-          <span className="shrink-0 text-[10px]">未填价格</span>
+          <span className="shrink-0 font-mono text-[10px] text-muted">
+            {drink.date.slice(5)}
+          </span>
         )}
       </div>
     </article>

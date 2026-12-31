@@ -167,29 +167,49 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
             />
 
             {previewUrl || showExistingPhoto ? (
-              <div className="relative mt-1.5 overflow-hidden rounded-2xl border border-milk bg-card">
-                {previewUrl ? (
-                  <img
-                    src={previewUrl}
-                    alt="饮品照片预览"
-                    className="h-44 w-full object-cover"
-                  />
-                ) : (
-                  <DrinkPhotoImg
-                    photoId={editingDrink?.photoId}
-                    category={category}
-                    alt={drinkName || '饮品照片'}
-                    className="h-44 w-full rounded-none"
-                  />
+              <div className="relative mt-1.5 overflow-hidden rounded-2xl border border-milk bg-card p-2.5 shadow-card">
+                <div className="relative overflow-hidden rounded-xl">
+                  {previewUrl ? (
+                    <img
+                      src={previewUrl}
+                      alt="饮品照片预览"
+                      className="h-48 w-full object-cover"
+                    />
+                  ) : (
+                    <DrinkPhotoImg
+                      photoId={editingDrink?.photoId}
+                      category={category}
+                      alt={drinkName || '饮品照片'}
+                      className="h-48 w-full rounded-none"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleRemovePhoto}
+                    aria-label="移除照片"
+                    className="absolute right-2 top-2 rounded-full bg-espresso/70 p-1.5 text-white backdrop-blur-sm"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* Polaroid poster watermark strip */}
+                <div className="mt-2.5 flex items-end justify-between gap-2 px-1">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-espresso">
+                      {drinkName.trim() || '未命名饮品'}
+                    </p>
+                    <p className="truncate text-[11px] text-muted">
+                      {brandName.trim() || 'SipLog'}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-[10px] text-muted">{date}</span>
+                </div>
+                {note.trim() && (
+                  <p className="mt-1.5 border-t border-dashed border-milk pt-1.5 px-1 text-[11px] italic text-espresso/80">
+                    “{note.trim()}”
+                  </p>
                 )}
-                <button
-                  type="button"
-                  onClick={handleRemovePhoto}
-                  aria-label="移除照片"
-                  className="absolute right-2 top-2 rounded-full bg-espresso/70 p-1.5 text-white backdrop-blur-sm"
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
             ) : (
               <div className="mt-1.5 grid grid-cols-2 gap-2.5">

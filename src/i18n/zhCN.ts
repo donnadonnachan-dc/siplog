@@ -116,7 +116,7 @@ export const APP_TEXT = {
     price: '价格（选填）',
     pricePlaceholder: '0.00',
     tags: '口味标签（选填）',
-    note: '备注（选填）',
+    note: '随笔',
     notePlaceholder: '写一点当时的心情或口味感受...',
     save: '保存并生成收藏卡',
     phaseHint: '阶段 2 将接入 IndexedDB 本地保存与照片压缩',
@@ -124,7 +124,7 @@ export const APP_TEXT = {
 };
 
 export function formatCollectionNo(no: number): string {
-  return `NO.${String(no).padStart(3, '0')}`;
+  return String(no);
 }
 
 export function formatPriceMinor(priceMinor: number, currency = 'CNY'): string {
