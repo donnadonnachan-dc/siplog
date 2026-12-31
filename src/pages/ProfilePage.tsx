@@ -1,5 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Download, Image as ImageIcon, Palette, ShieldAlert, Trash2, Upload } from 'lucide-react';
+import {
+  Check,
+  ChevronRight,
+  Download,
+  Image as ImageIcon,
+  Palette,
+  ShieldAlert,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { clearAllData, exportBackupZip, importBackupZip } from '../db/backup';
@@ -66,7 +75,7 @@ export function ProfilePage() {
 
   const backupBannerText = (() => {
     if (!meta?.lastBackupAt) {
-      return `当前共 ${totalRecords} 杯 · 尚未备份，数据保存在当前浏览器中`;
+      return `当前共 ${totalRecords} 杯 · 尚未备份，数据保存在本机浏览器`;
     }
     const dateStr = new Date(meta.lastBackupAt).toLocaleDateString('zh-CN');
     const since = meta.recordsSinceBackup ?? 0;
@@ -76,37 +85,42 @@ export function ProfilePage() {
   })();
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-4 pb-24">
       <header>
-        <h1 className="text-xl font-extrabold text-espresso">{APP_TEXT.profile.title}</h1>
+        <p className="font-mono text-[10px] tracking-[0.2em] text-muted">PROFILE</p>
+        <h1 className="mt-0.5 text-xl font-bold tracking-tight text-espresso">
+          {APP_TEXT.profile.title}
+        </h1>
       </header>
 
       {/* Poster Entry */}
       <Link
         to="/poster"
-        className="journal-card flex items-center justify-between rounded-2xl border border-milk bg-blush/35 p-4 active:scale-[0.99]"
+        className="flex items-center justify-between rounded-[22px] border border-espresso/[0.06] bg-[#FAF2EA] p-4 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.16)] transition-transform active:scale-[0.99]"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card text-cocoa shadow-sm">
-            <ImageIcon className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card text-espresso shadow-sm">
+            <ImageIcon className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-sm font-bold text-espresso">{APP_TEXT.profile.posterEntry}</p>
-            <p className="text-xs text-muted">{APP_TEXT.profile.posterDesc}</p>
+            <p className="text-sm font-semibold text-espresso">{APP_TEXT.profile.posterEntry}</p>
+            <p className="text-[11px] text-muted">{APP_TEXT.profile.posterDesc}</p>
           </div>
         </div>
-        <span className="text-sm text-cocoa">→</span>
+        <ChevronRight className="h-4 w-4 text-muted" />
       </Link>
 
       {/* Local Data Backup */}
-      <section className="journal-card rounded-2xl border border-milk bg-card p-4">
-        <h2 className="text-sm font-bold text-espresso">{APP_TEXT.profile.backupTitle}</h2>
-        <p className="mt-1 rounded-xl bg-citrus/25 px-3 py-2 text-xs text-espresso/80">
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
+        <h2 className="text-xs font-semibold tracking-wide text-espresso">
+          {APP_TEXT.profile.backupTitle}
+        </h2>
+        <p className="mt-2 rounded-xl bg-[#FAF2EA] px-3 py-2 text-[11px] text-espresso/80">
           {backupBannerText}
         </p>
 
         {statusMsg && (
-          <p className="mt-2 rounded-xl bg-matcha/35 px-3 py-2 text-xs font-medium text-espresso">
+          <p className="mt-2 rounded-xl bg-matcha/30 px-3 py-2 text-[11px] font-medium text-espresso">
             {statusMsg}
           </p>
         )}
@@ -124,37 +138,37 @@ export function ProfilePage() {
             type="button"
             disabled={busy}
             onClick={handleExport}
-            className="flex w-full items-center gap-2.5 rounded-xl border border-milk px-3.5 py-2.5 text-sm font-medium text-espresso active:bg-paper disabled:opacity-60"
+            className="flex w-full items-center gap-2.5 rounded-full border border-espresso/10 bg-paper/60 px-4 py-2.5 text-xs font-medium text-espresso active:bg-paper disabled:opacity-60"
           >
-            <Download className="h-4 w-4 text-cocoa" />
+            <Download className="h-3.5 w-3.5 text-cocoa" />
             {APP_TEXT.profile.exportZip}
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => importInputRef.current?.click()}
-            className="flex w-full items-center gap-2.5 rounded-xl border border-milk px-3.5 py-2.5 text-sm font-medium text-espresso active:bg-paper disabled:opacity-60"
+            className="flex w-full items-center gap-2.5 rounded-full border border-espresso/10 bg-paper/60 px-4 py-2.5 text-xs font-medium text-espresso active:bg-paper disabled:opacity-60"
           >
-            <Upload className="h-4 w-4 text-cocoa" />
+            <Upload className="h-3.5 w-3.5 text-cocoa" />
             {APP_TEXT.profile.importZip}
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={handleClear}
-            className="flex w-full items-center gap-2.5 rounded-xl border border-red-200/70 px-3.5 py-2.5 text-sm font-medium text-red-600 active:bg-red-50 disabled:opacity-60"
+            className="flex w-full items-center gap-2.5 rounded-full border border-red-200/70 px-4 py-2.5 text-xs font-medium text-red-600 active:bg-red-50 disabled:opacity-60"
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-3.5 w-3.5" />
             {APP_TEXT.profile.clearAll}
           </button>
         </div>
       </section>
 
       {/* Theme Switcher */}
-      <section className="journal-card rounded-2xl border border-milk bg-card p-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-espresso">
-          <Palette className="h-4 w-4 text-cocoa" />
-          视觉主题（5 套可切换）
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
+        <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-espresso">
+          <Palette className="h-3.5 w-3.5 text-cocoa" />
+          视觉主题
         </div>
         <div className="mt-3 space-y-2">
           {THEMES.map((t) => {
@@ -164,24 +178,24 @@ export function ProfilePage() {
                 key={t.id}
                 type="button"
                 onClick={() => handleSelectTheme(t.id)}
-                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all ${
+                className={`flex w-full items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                   active
-                    ? 'border-cocoa bg-paper ring-1 ring-cocoa/20'
-                    : 'border-milk/80 bg-card hover:bg-paper/60'
+                    ? 'border-espresso/40 bg-[#FAF2EA]'
+                    : 'border-espresso/[0.06] bg-card hover:bg-paper/60'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-semibold text-espresso">{t.name}</span>
-                    {active && <Check className="h-3.5 w-3.5 text-cocoa" />}
+                    <span className="text-xs font-semibold text-espresso">{t.name}</span>
+                    {active && <Check className="h-3 w-3 text-espresso" />}
                   </div>
-                  <p className="text-[11px] text-muted">{t.desc}</p>
+                  <p className="text-[10px] text-muted">{t.desc}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   {t.swatches.map((hex) => (
                     <span
                       key={hex}
-                      className="h-4 w-4 rounded-full border border-black/10"
+                      className="h-3.5 w-3.5 rounded-full border border-black/10"
                       style={{ backgroundColor: hex }}
                     />
                   ))}
@@ -193,9 +207,11 @@ export function ProfilePage() {
       </section>
 
       {/* Settings */}
-      <section className="journal-card rounded-2xl border border-milk bg-card p-4">
-        <h2 className="text-sm font-bold text-espresso">{APP_TEXT.profile.settingsTitle}</h2>
-        <div className="mt-3 divide-y divide-milk/60 text-sm">
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
+        <h2 className="text-xs font-semibold tracking-wide text-espresso">
+          {APP_TEXT.profile.settingsTitle}
+        </h2>
+        <div className="mt-2 divide-y divide-espresso/[0.06] text-xs">
           <div className="flex items-center justify-between py-2.5">
             <span className="text-muted">{APP_TEXT.profile.currency}</span>
             <span className="font-mono font-medium text-espresso">CNY (¥)</span>
@@ -208,13 +224,15 @@ export function ProfilePage() {
       </section>
 
       {/* iOS & Privacy Tip */}
-      <section className="journal-card rounded-2xl border border-milk bg-card p-4">
-        <div className="flex items-center gap-2 text-sm font-bold text-espresso">
-          <ShieldAlert className="h-4 w-4 text-cocoa" />
+      <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-espresso">
+          <ShieldAlert className="h-3.5 w-3.5 text-cocoa" />
           {APP_TEXT.profile.iosTipTitle}
         </div>
-        <p className="mt-1.5 text-xs leading-relaxed text-muted">{APP_TEXT.profile.iosTipDesc}</p>
-        <div className="dashed-divider my-3" />
+        <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+          {APP_TEXT.profile.iosTipDesc}
+        </p>
+        <div className="my-2.5 border-t border-espresso/[0.08]" />
         <p className="text-[11px] leading-relaxed text-muted">{APP_TEXT.profile.privacyNote}</p>
       </section>
     </div>
