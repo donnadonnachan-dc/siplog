@@ -9,16 +9,16 @@ export interface ThemeMeta {
 
 export const THEMES: ThemeMeta[] = [
   {
+    id: 'minimal',
+    name: '极简咖啡',
+    desc: '默认 · 留白 · 简洁耐看',
+    swatches: ['#F7F6F3', '#D9D4CD', '#8E857B', '#5C4B3B', '#2A2420'],
+  },
+  {
     id: 'scrapbook',
     name: '奶油手账',
     desc: '点阵纸 · 胶带 · 温暖治愈',
     swatches: ['#FAF6F0', '#B68963', '#8C5E3C', '#F2C6C2', '#C5D8C1'],
-  },
-  {
-    id: 'minimal',
-    name: '极简咖啡',
-    desc: '留白 · 简洁 · 清晰耐看',
-    swatches: ['#F7F6F3', '#D9D4CD', '#8E857B', '#5C4B3B', '#2A2420'],
   },
   {
     id: 'korean',
