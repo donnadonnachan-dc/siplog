@@ -83,6 +83,44 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
           </button>
         </div>
 
+        {/* Template 0: 空白 / 无模板 (Pure Blank) */}
+        {template === 'blank' && (
+          <div
+            ref={cardRef}
+            className="overflow-hidden rounded-[22px] bg-white p-4 text-[#2A2420] shadow-2xl"
+          >
+            <div className="overflow-hidden rounded-xl bg-[#F5F2EE]">
+              <DrinkPhotoImg
+                photoId={drink.photoId}
+                category={drink.category}
+                alt={drink.drinkName}
+                className="aspect-[4/5] w-full rounded-none object-cover"
+              />
+            </div>
+            <div className="mt-3.5 px-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="truncate text-base font-semibold text-[#2A2420]">
+                  {drink.drinkName}
+                </h3>
+                {typeof drink.priceMinor === 'number' && (
+                  <span className="shrink-0 font-mono text-xs text-[#6E6258]">
+                    {formatPriceMinor(drink.priceMinor, drink.currency)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#8E8277]">
+                {drink.brandName ? `${drink.brandName} · ` : ''}
+                {dateDot}
+              </p>
+              {drink.note?.trim() && (
+                <p className="mt-2 text-xs leading-relaxed text-[#514237]">
+                  {drink.note.trim()}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Template 1: 韩系手账 (Scrapbook) */}
         {template === 'scrapbook' && (
           <div
