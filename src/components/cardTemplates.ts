@@ -63,7 +63,7 @@ export const CARD_FILTERS: CardFilterOption[] = [
   {
     id: 'sketch',
     name: '手绘',
-    css: 'grayscale(1) contrast(1.85) brightness(1.14)',
+    css: 'saturate(1.65) contrast(1.22) brightness(1.06) sepia(0.08)',
   },
 ];
 
