@@ -45,6 +45,17 @@ export const CATEGORY_META: Record<
   },
 };
 
+export const ILLUSTRATIONS = [
+  { key: 'milk_tea', label: '黑糖波波', src: './illustrations/milk_tea.webp' },
+  { key: 'coffee', label: '生椰拿铁', src: './illustrations/coffee.webp' },
+  { key: 'fruit_tea', label: '柠檬葡萄', src: './illustrations/fruit_tea.webp' },
+  { key: 'other', label: '抹茶燕麦', src: './illustrations/other.webp' },
+  { key: 'taro_milk', label: '芋泥波波', src: './illustrations/taro_milk.webp' },
+  { key: 'americano', label: '冰美式', src: './illustrations/americano.webp' },
+  { key: 'strawberry_latte', label: '草莓拿铁', src: './illustrations/strawberry_latte.webp' },
+  { key: 'peach_oolong', label: '蜜桃乌龙', src: './illustrations/peach_oolong.webp' },
+] as const;
+
 export const APP_TEXT = {
   brand: 'SipLog',
   tagline: '一杯一记 · 饮品收藏册',

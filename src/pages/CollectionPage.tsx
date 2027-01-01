@@ -246,6 +246,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                         <div className="overflow-hidden bg-card">
                           <DrinkPhotoImg
                             photoId={drink.photoId}
+                            illustrationKey={drink.illustrationKey}
                             category={drink.category}
                             alt={drink.drinkName}
                             className="aspect-square w-full rounded-none object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -278,6 +279,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                     >
                       <DrinkPhotoImg
                         photoId={drink.photoId}
+                        illustrationKey={drink.illustrationKey}
                         category={drink.category}
                         alt={drink.drinkName}
                         className="aspect-square w-full rounded-none object-cover transition-transform duration-300 group-hover:scale-105"
@@ -297,6 +299,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                       >
                         <DrinkPhotoImg
                           photoId={drink.photoId}
+                          illustrationKey={drink.illustrationKey}
                           category={drink.category}
                           alt={drink.drinkName}
                           className="h-14 w-14 shrink-0 rounded-xl object-cover"

@@ -1,10 +1,11 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { db } from '../db/database';
-import { CATEGORY_META } from '../i18n/zhCN';
+import { CATEGORY_META, ILLUSTRATIONS } from '../i18n/zhCN';
 import type { DrinkCategory } from '../types/drink';
 
 interface DrinkPhotoImgProps {
   photoId?: string;
+  illustrationKey?: string;
   category: DrinkCategory;
   alt: string;
   className?: string;
@@ -18,6 +19,7 @@ interface ResolvedPhoto {
 
 export function DrinkPhotoImg({
   photoId,
+  illustrationKey,
   category,
   alt,
   className = 'h-28 w-full',
@@ -72,10 +74,14 @@ export function DrinkPhotoImg({
     );
   }
 
+  const chosenIllustration = illustrationKey
+    ? ILLUSTRATIONS.find((i) => i.key === illustrationKey)?.src
+    : undefined;
+
   return (
     <div className={`overflow-hidden rounded-xl ${meta.cardBg} ${className}`}>
       <img
-        src={meta.illustration}
+        src={chosenIllustration || meta.illustration}
         alt={meta.label}
         style={style}
         className="h-full w-full object-cover"

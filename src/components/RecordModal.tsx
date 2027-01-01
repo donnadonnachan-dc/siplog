@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Camera, ImagePlus, Plus, Trash2, X } from 'lucide-react';
+import { Camera, ImagePlus, Palette, Plus, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { db, deleteDrinkRecord, saveDrinkRecord } from '../db/database';
-import { APP_TEXT, CATEGORY_META } from '../i18n/zhCN';
+import { APP_TEXT, CATEGORY_META, ILLUSTRATIONS } from '../i18n/zhCN';
 import type { DrinkCategory, DrinkRecord } from '../types/drink';
 import { DrinkPhotoImg } from './DrinkPhotoImg';
 
@@ -35,6 +35,8 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [removeExistingPhoto, setRemoveExistingPhoto] = useState(false);
+  const [illustrationKey, setIllustrationKey] = useState<string | undefined>(undefined);
+  const [showPicker, setShowPicker] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -132,6 +134,8 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
       );
       setTags(editingDrink.tags ?? []);
       setNote(editingDrink.note ?? '');
+      setIllustrationKey(editingDrink.illustrationKey);
+      setShowPicker(false);
     } else {
       setCategory('milk_tea');
       setDrinkName('');
@@ -140,6 +144,8 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
       setPriceInput('');
       setTags([]);
       setNote('');
+      setIllustrationKey(undefined);
+      setShowPicker(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editingDrink]);
@@ -204,6 +210,7 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
         note,
         photoFile,
         removeExistingPhoto,
+        illustrationKey,
       });
       onClose();
     } catch (err) {
@@ -328,34 +335,80 @@ export function RecordModal({ open, onClose, editingDrink = null }: RecordModalP
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-3 rounded-2xl border border-espresso/[0.08] bg-card p-3.5">
-              <img
-                src={CATEGORY_META[category].illustration}
-                alt={CATEGORY_META[category].label}
-                className="h-20 w-20 shrink-0 rounded-xl object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-espresso">添一张实拍图，会更好看</p>
-                <p className="mt-0.5 text-[11px] text-muted">不传也会自动使用插画封面</p>
-                <div className="mt-2.5 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => cameraInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 rounded-full bg-espresso px-3 py-1.5 text-[11px] font-medium text-white active:scale-95"
-                  >
-                    <Camera className="h-3 w-3" />
-                    拍照
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => galleryInputRef.current?.click()}
-                    className="inline-flex items-center gap-1 rounded-full border border-espresso/15 bg-paper px-3 py-1.5 text-[11px] font-medium text-espresso active:scale-95"
-                  >
-                    <ImagePlus className="h-3 w-3" />
-                    相册
-                  </button>
+            <div className="space-y-3 rounded-2xl border border-espresso/[0.08] bg-card p-3.5">
+              <div className="flex items-center gap-3">
+                <img
+                  src={
+                    (illustrationKey &&
+                      ILLUSTRATIONS.find((i) => i.key === illustrationKey)?.src) ||
+                    CATEGORY_META[category].illustration
+                  }
+                  alt={CATEGORY_META[category].label}
+                  className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-espresso">添一张实拍图，或挑一张手绘</p>
+                  <p className="mt-0.5 text-[11px] text-muted">不选也会自动使用分类插画</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 rounded-full bg-espresso px-2.5 py-1.5 text-[11px] font-medium text-white active:scale-95"
+                    >
+                      <Camera className="h-3 w-3" />
+                      拍照
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => galleryInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 rounded-full border border-espresso/15 bg-paper px-2.5 py-1.5 text-[11px] font-medium text-espresso active:scale-95"
+                    >
+                      <ImagePlus className="h-3 w-3" />
+                      相册
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowPicker((v) => !v)}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium active:scale-95 ${
+                        showPicker
+                          ? 'bg-cocoa text-white'
+                          : 'border border-espresso/15 bg-paper text-espresso'
+                      }`}
+                    >
+                      <Palette className="h-3 w-3" />
+                      手绘
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {showPicker && (
+                <div className="grid grid-cols-4 gap-2 border-t border-espresso/[0.08] pt-3">
+                  {ILLUSTRATIONS.map((item) => {
+                    const active = illustrationKey === item.key;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        onClick={() => {
+                          setIllustrationKey(item.key);
+                          setShowPicker(false);
+                        }}
+                        className={`flex flex-col items-center gap-1 rounded-xl p-1 transition-all active:scale-95 ${
+                          active ? 'bg-surface ring-1 ring-cocoa' : 'hover:bg-paper'
+                        }`}
+                      >
+                        <img
+                          src={item.src}
+                          alt={item.label}
+                          className="aspect-square w-full rounded-lg object-cover"
+                        />
+                        <span className="truncate text-[10px] text-muted">{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 

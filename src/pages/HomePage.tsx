@@ -334,6 +334,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
                   >
                     <DrinkPhotoImg
                       photoId={drink.photoId}
+                      illustrationKey={drink.illustrationKey}
                       category={drink.category}
                       alt={drink.drinkName}
                       className="h-12 w-12 shrink-0 rounded-xl object-cover"

@@ -56,6 +56,7 @@ export interface SaveDrinkInput {
   note?: string;
   photoFile?: File | null;
   removeExistingPhoto?: boolean;
+  illustrationKey?: string;
 }
 
 export function parsePriceToMinor(input?: string): number | undefined {
@@ -140,6 +141,7 @@ export async function saveDrinkRecord(input: SaveDrinkInput): Promise<DrinkRecor
         tags: input.tags ?? prev.tags,
         priceMinor,
         photoId,
+        illustrationKey: input.illustrationKey,
         note: input.note?.trim() || undefined,
         updatedAt: now,
       };
@@ -175,6 +177,7 @@ export async function saveDrinkRecord(input: SaveDrinkInput): Promise<DrinkRecor
       priceMinor,
       currency: 'CNY',
       photoId: newPhoto?.id,
+      illustrationKey: input.illustrationKey,
       note: input.note?.trim() || undefined,
       createdAt: now,
       updatedAt: now,

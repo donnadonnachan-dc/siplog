@@ -282,6 +282,7 @@ export function PosterPage() {
           ) : photoRecords.length === 1 ? (
             <DrinkPhotoImg
               photoId={photoRecords[0].photoId}
+              illustrationKey={photoRecords[0].illustrationKey}
               category={photoRecords[0].category}
               alt={photoRecords[0].drinkName}
               className="aspect-[4/3] w-full rounded-none object-cover"
@@ -292,6 +293,7 @@ export function PosterPage() {
                 <DrinkPhotoImg
                   key={r.id}
                   photoId={r.photoId}
+                  illustrationKey={r.illustrationKey}
                   category={r.category}
                   alt={r.drinkName}
                   className={`w-full rounded-none object-cover ${
