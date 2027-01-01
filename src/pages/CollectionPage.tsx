@@ -101,16 +101,16 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
       {/* Zone 1: Overview Header */}
       <header className="flex items-start justify-between">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-espresso">我的饮品图鉴</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-espresso">我的饮品图鉴</h1>
           <p className="mt-1 flex items-baseline gap-1.5 text-xs text-muted">
-            <span className="font-display text-2xl tabular-nums text-espresso">
+            <span className="font-display text-3xl leading-none tabular-nums text-cocoa">
               {records.length}
             </span>
             <span>杯收藏</span>
           </p>
-          <p className="mt-0.5 text-xs text-muted">每一杯，都有自己的小故事。</p>
+          <p className="mt-1 text-xs text-muted">每一杯，都有自己的小故事。</p>
         </div>
-        <span className="pt-1 font-display text-sm italic tracking-wide text-muted">SipLog</span>
+        <span className="pt-1 font-display text-sm italic tracking-wide text-cocoa">SipLog</span>
       </header>
 
       {/* Zone 2: Search + Filter Pills with live counts */}
@@ -241,7 +241,7 @@ export function CollectionPage({ onSelectDrink }: CollectionPageProps) {
                       <article
                         key={drink.id}
                         onClick={() => onSelectDrink(drink)}
-                        className="group cursor-pointer overflow-hidden rounded-2xl border border-espresso/[0.06] bg-surface shadow-[0_6px_18px_-14px_rgba(81,66,55,0.2)] transition-transform active:scale-[0.98]"
+                        className="group cursor-pointer overflow-hidden rounded-2xl bg-card shadow-[0_6px_18px_-14px_rgba(38,32,28,0.16)] transition-transform active:scale-[0.98]"
                       >
                         <div className="overflow-hidden bg-card">
                           <DrinkPhotoImg

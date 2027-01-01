@@ -5,13 +5,13 @@
 /* Theme 1: 极简咖啡色 (Minimalist - default) */
 :root,
 [data-theme='minimal'] {
-  --c-paper: 247 246 243;
+  --c-paper: 242 240 235;
   --c-card: 255 255 255;
-  --c-surface: 241 238 233;
-  --c-espresso: 42 36 32;
-  --c-cocoa: 92 75 59;
-  --c-latte: 142 133 123;
-  --c-milk: 222 217 210;
+  --c-surface: 235 231 224;
+  --c-espresso: 38 32 28;
+  --c-cocoa: 130 88 56;
+  --c-latte: 148 134 120;
+  --c-milk: 218 212 204;
   --c-muted: 112 104 96;
   --c-blush: 230 223 216;
   --c-matcha: 214 224 210;

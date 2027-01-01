@@ -100,25 +100,25 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
       {/* Minimal header with time-based living greeting */}
       <header className="flex items-end justify-between pt-1">
         <div>
-          <p className="font-display text-xs italic tracking-[0.12em] text-muted">SipLog</p>
-          <h1 className="mt-0.5 text-lg font-bold tracking-tight text-espresso">
+          <p className="font-display text-xs italic tracking-[0.12em] text-cocoa">SipLog</p>
+          <h1 className="mt-0.5 text-[22px] font-bold tracking-tight text-espresso">
             {getDynamicGreeting()}
           </h1>
         </div>
         <button
           type="button"
           onClick={onAddClick}
-          className="inline-flex items-center gap-1 rounded-full bg-espresso px-3.5 py-1.5 text-xs font-medium text-white transition-transform active:scale-95"
+          className="inline-flex items-center gap-1 rounded-full bg-cocoa px-3.5 py-2 text-xs font-medium text-white shadow-float transition-transform active:scale-95"
         >
           <Plus className="h-3.5 w-3.5" />
           记一杯
         </button>
       </header>
 
-      {/* Dynamic Hero Photo */}
+      {/* Level 1 Focus: Dynamic Hero Photo */}
       <section
         onClick={() => (latestWithPhoto ? onEditDrink(latestWithPhoto) : onAddClick())}
-        className="group relative cursor-pointer overflow-hidden rounded-[22px] border border-espresso/[0.06] bg-card shadow-[0_8px_24px_-16px_rgba(42,36,32,0.16)]"
+        className="group relative cursor-pointer overflow-hidden rounded-[24px] bg-card shadow-[0_14px_34px_-18px_rgba(38,32,28,0.22)]"
       >
         {latestWithPhoto ? (
           <div className="relative">
@@ -153,32 +153,36 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         )}
       </section>
 
-      {/* Clean minimalist overview card */}
-      <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_8px_24px_-16px_rgba(42,36,32,0.14)]">
-        <h2 className="text-xs font-semibold tracking-wide text-espresso">我的饮品记录</h2>
+      {/* Level 2: Clean borderless overview card */}
+      <section className="rounded-[22px] bg-card px-5 py-4 shadow-[0_6px_20px_-14px_rgba(38,32,28,0.14)]">
+        <h2 className="text-sm font-semibold tracking-wide text-espresso">我的饮品记录</h2>
         <div className="mt-3 grid grid-cols-3 divide-x divide-espresso/[0.08] text-center">
           <div>
-            <p className="font-display text-2xl tabular-nums text-espresso">{totalCups}</p>
-            <p className="mt-0.5 text-[11px] text-muted">总杯数</p>
+            <p className="font-display text-3xl leading-none tabular-nums text-espresso">
+              {totalCups}
+            </p>
+            <p className="mt-1.5 text-xs text-muted">总杯数</p>
           </div>
           <div>
-            <p className="font-display text-2xl tabular-nums text-espresso">
+            <p className="font-display text-3xl leading-none tabular-nums text-cocoa">
               {monthRecords.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-muted">
+            <p className="mt-1.5 text-xs text-muted">
               {isCurrentMonth ? '本月' : `${monthNum}月`}
             </p>
           </div>
           <div>
-            <p className="font-display text-2xl tabular-nums text-espresso">{totalBrands}</p>
-            <p className="mt-0.5 text-[11px] text-muted">品牌</p>
+            <p className="font-display text-3xl leading-none tabular-nums text-espresso">
+              {totalBrands}
+            </p>
+            <p className="mt-1.5 text-xs text-muted">品牌</p>
           </div>
         </div>
       </section>
 
-      {/* Monthly Preference Card */}
-      <section className="rounded-[22px] border border-espresso/[0.06] bg-surface px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.16)]">
-        <p className="text-xs font-semibold tracking-wide text-espresso">
+      {/* Level 3: Tinted preference strip (no outer shadow/border) */}
+      <section className="rounded-[22px] bg-surface px-4 py-3.5">
+        <p className="text-sm font-semibold tracking-wide text-espresso">
           {isCurrentMonth ? '本月偏好' : `${monthNum}月偏好`}
         </p>
         <div className="mt-2.5 flex items-center gap-3.5">
@@ -200,8 +204,8 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
         </div>
       </section>
 
-      {/* Monthly Drink Calendar View with Month Switcher */}
-      <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-4 py-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.18)]">
+      {/* Level 2: Monthly Drink Calendar View with Month Switcher */}
+      <section className="rounded-[22px] bg-card px-4 py-4 shadow-[0_6px_20px_-14px_rgba(38,32,28,0.14)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
             <button
@@ -212,7 +216,7 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <h2 className="text-xs font-semibold tracking-wide tabular-nums text-espresso">
+            <h2 className="text-sm font-semibold tracking-wide tabular-nums text-espresso">
               {viewYear}年{monthNum}月
             </h2>
             <button
@@ -260,11 +264,11 @@ export function HomePage({ onAddClick, onEditDrink }: HomePageProps) {
                 type="button"
                 onClick={() => handleDayClick(day, dayDrinks)}
                 aria-label={`${monthNum}月${day}日 ${dayDrinks.length} 杯`}
-                className="relative mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-espresso text-[11px] font-bold tabular-nums text-white shadow-sm transition-transform active:scale-90"
+                className="relative mx-auto flex h-7 w-7 items-center justify-center rounded-full bg-cocoa text-[11px] font-bold tabular-nums text-white shadow-sm transition-transform active:scale-90"
               >
                 {day}
                 {dayDrinks.length > 1 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cocoa px-1 text-[10px] font-bold tabular-nums text-white ring-1 ring-card">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-espresso px-1 text-[10px] font-bold tabular-nums text-white ring-1 ring-card">
                     {dayDrinks.length}
                   </span>
                 )}

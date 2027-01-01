@@ -116,8 +116,8 @@ export function StatisticsPage() {
     <div className="space-y-4 pb-24">
       <header className="flex items-end justify-between">
         <div>
-          <p className="text-[11px] font-medium tracking-[0.18em] text-muted">STATS</p>
-          <h1 className="mt-0.5 text-xl font-bold tracking-tight text-espresso">
+          <p className="text-[11px] font-medium tracking-[0.18em] text-cocoa">STATS</p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-espresso">
             {APP_TEXT.stats.title}
           </h1>
         </div>
@@ -198,18 +198,18 @@ export function StatisticsPage() {
         </section>
       ) : (
         <>
-          {/* Primary KPI Grid */}
-          <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_8px_24px_-16px_rgba(42,36,32,0.14)]">
-            <div className="grid grid-cols-2 gap-y-4">
+          {/* Level 1 Focus: Primary KPI Grid */}
+          <section className="rounded-[24px] bg-card px-5 py-5 shadow-[0_12px_28px_-18px_rgba(38,32,28,0.18)]">
+            <div className="grid grid-cols-2 gap-y-5">
               <div>
-                <p className="text-[11px] text-muted">{APP_TEXT.stats.totalCups}</p>
-                <p className="mt-1 font-display text-3xl leading-none tabular-nums text-espresso">
+                <p className="text-xs text-muted">{APP_TEXT.stats.totalCups}</p>
+                <p className="mt-1.5 font-display text-4xl leading-none tabular-nums text-cocoa">
                   {String(total).padStart(2, '0')}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-muted">{APP_TEXT.stats.recordedSpend}</p>
-                <p className="mt-1 font-display text-2xl leading-none tabular-nums text-espresso">
+                <p className="text-xs text-muted">{APP_TEXT.stats.recordedSpend}</p>
+                <p className="mt-1.5 font-display text-3xl leading-none tabular-nums text-espresso">
                   {formatPriceMinor(totalMinor)}
                 </p>
                 {unpricedCount > 0 && (
@@ -219,13 +219,13 @@ export function StatisticsPage() {
                 )}
               </div>
               <div>
-                <p className="text-[11px] text-muted">不同品牌</p>
-                <p className="mt-1 font-display text-xl leading-none tabular-nums text-espresso">
+                <p className="text-xs text-muted">不同品牌</p>
+                <p className="mt-1 font-display text-2xl leading-none tabular-nums text-espresso">
                   {uniqueBrands}
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-muted">平均单杯 / 常喝日</p>
+                <p className="text-xs text-muted">平均单杯 / 常喝日</p>
                 <p className="mt-1 text-sm font-bold leading-snug tabular-nums text-espresso">
                   {priced.length > 0 ? formatPriceMinor(avgMinor) : '—'}
                   <span className="ml-1.5 text-xs font-medium text-muted">· {topWeekday}</span>
@@ -234,11 +234,11 @@ export function StatisticsPage() {
             </div>
           </section>
 
-          {/* 6-Month Trend Bar Chart */}
-          <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_8px_24px_-16px_rgba(42,36,32,0.14)]">
+          {/* Level 2: 6-Month Trend Bar Chart (borderless white card) */}
+          <section className="rounded-[22px] bg-card px-5 py-4 shadow-[0_6px_20px_-14px_rgba(38,32,28,0.14)]">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-xs font-semibold tracking-wide text-espresso">近 6 个月趋势</h2>
-              <span className="text-[11px] tracking-wider text-muted">TREND</span>
+              <h2 className="text-sm font-semibold tracking-wide text-espresso">近 6 个月趋势</h2>
+              <span className="text-[11px] tracking-wider text-muted">点击柱子可跳转</span>
             </div>
 
             <div className="mt-4 grid h-28 grid-cols-6 items-end gap-2.5">
@@ -263,7 +263,7 @@ export function StatisticsPage() {
                     <div className="flex w-full flex-1 items-end">
                       <div
                         className={`w-full rounded-t-lg transition-all duration-500 ${
-                          isSelectedMonth ? 'bg-espresso' : 'bg-milk'
+                          isSelectedMonth ? 'bg-cocoa' : 'bg-milk'
                         }`}
                         style={{ height: `${pct}%` }}
                       />
@@ -281,9 +281,9 @@ export function StatisticsPage() {
             </div>
           </section>
 
-          {/* Category Breakdown */}
-          <section className="rounded-[22px] border border-espresso/[0.06] bg-card px-5 py-4 shadow-[0_8px_24px_-16px_rgba(42,36,32,0.14)]">
-            <h2 className="text-xs font-semibold tracking-wide text-espresso">
+          {/* Level 2: Category Breakdown */}
+          <section className="rounded-[22px] bg-card px-5 py-4 shadow-[0_6px_20px_-14px_rgba(38,32,28,0.14)]">
+            <h2 className="text-sm font-semibold tracking-wide text-espresso">
               {APP_TEXT.stats.categoryTitle}
             </h2>
             <div className="mt-3.5 space-y-3">
@@ -317,10 +317,10 @@ export function StatisticsPage() {
             </div>
           </section>
 
-          {/* Favorites */}
+          {/* Level 3: Favorites (tinted surface, no heavy border/shadow) */}
           <section className="grid grid-cols-2 gap-3">
-            <div className="rounded-[22px] border border-espresso/[0.06] bg-surface px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(42,36,32,0.14)]">
-              <p className="text-[11px] text-muted">{APP_TEXT.stats.topBrand}</p>
+            <div className="rounded-[22px] bg-surface px-4 py-3.5">
+              <p className="text-xs text-muted">{APP_TEXT.stats.topBrand}</p>
               <p className="mt-1.5 truncate text-base font-bold text-espresso">
                 {topBrand ? topBrand.name : '—'}
               </p>
@@ -328,8 +328,8 @@ export function StatisticsPage() {
                 {topBrand ? `${topBrand.count} 次` : '该期暂无'}
               </p>
             </div>
-            <div className="rounded-[22px] border border-espresso/[0.06] bg-surface px-4 py-3.5 shadow-[0_6px_18px_-14px_rgba(42,36,32,0.14)]">
-              <p className="text-[11px] text-muted">{APP_TEXT.stats.topDrink}</p>
+            <div className="rounded-[22px] bg-surface px-4 py-3.5">
+              <p className="text-xs text-muted">{APP_TEXT.stats.topDrink}</p>
               <p className="mt-1.5 truncate text-base font-bold text-espresso">
                 {topDrinkEntry ? topDrinkEntry[0] : '—'}
               </p>
@@ -342,7 +342,7 @@ export function StatisticsPage() {
           <Link
             to="/poster"
             state={{ mode: scope, year: viewYear, monthIdx: viewMonthIdx }}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-espresso py-3.5 text-sm font-medium tracking-wide text-white shadow-[0_8px_20px_-8px_rgba(42,36,32,0.4)] transition-transform active:scale-[0.98]"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-cocoa py-3.5 text-sm font-medium tracking-wide text-white shadow-float transition-transform active:scale-[0.98]"
           >
             <Sparkles className="h-4 w-4" />
             {scope === 'monthly'

@@ -128,27 +128,27 @@ export function ProfilePage() {
   return (
     <div className="space-y-4 pb-24">
       <header>
-        <p className="text-[11px] font-medium tracking-[0.18em] text-muted">PROFILE</p>
-        <h1 className="mt-0.5 text-xl font-bold tracking-tight text-espresso">
+        <p className="text-[11px] font-medium tracking-[0.18em] text-cocoa">PROFILE</p>
+        <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-espresso">
           {APP_TEXT.profile.title}
         </h1>
       </header>
 
-      {/* Poster Entry */}
+      {/* Level 1 Focus: Poster Entry */}
       <Link
         to="/poster"
-        className="flex items-center justify-between rounded-[22px] border border-espresso/[0.06] bg-surface p-4 shadow-[0_6px_18px_-14px_rgba(81,66,55,0.16)] transition-transform active:scale-[0.99]"
+        className="flex items-center justify-between rounded-[24px] bg-cocoa p-4 text-white shadow-float transition-transform active:scale-[0.99]"
       >
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card text-espresso shadow-sm">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white">
             <ImageIcon className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-espresso">{APP_TEXT.profile.posterEntry}</p>
-            <p className="text-[11px] text-muted">{APP_TEXT.profile.posterDesc}</p>
+            <p className="text-sm font-semibold">{APP_TEXT.profile.posterEntry}</p>
+            <p className="text-xs text-white/80">{APP_TEXT.profile.posterDesc}</p>
           </div>
         </div>
-        <ChevronRight className="h-4 w-4 text-muted" />
+        <ChevronRight className="h-4 w-4 text-white/80" />
       </Link>
 
       {/* Install PWA to Home Screen */}
@@ -351,33 +351,33 @@ export function ProfilePage() {
         </div>
       </section>
 
-      {/* Settings */}
-      <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
-        <h2 className="text-xs font-semibold tracking-wide text-espresso">
+      {/* Level 3: Settings (clean, borderless directly on canvas) */}
+      <section className="px-1 pt-2">
+        <h2 className="text-sm font-semibold tracking-wide text-espresso">
           {APP_TEXT.profile.settingsTitle}
         </h2>
-        <div className="mt-2 divide-y divide-espresso/[0.06] text-xs">
-          <div className="flex items-center justify-between py-2.5">
+        <div className="mt-2 divide-y divide-espresso/[0.08] text-xs">
+          <div className="flex items-center justify-between py-3">
             <span className="text-muted">{APP_TEXT.profile.currency}</span>
             <span className="font-medium tabular-nums text-espresso">CNY (¥)</span>
           </div>
-          <div className="flex items-center justify-between py-2.5">
+          <div className="flex items-center justify-between py-3">
             <span className="text-muted">{APP_TEXT.profile.language}</span>
             <span className="font-medium text-espresso">简体中文</span>
           </div>
         </div>
       </section>
 
-      {/* iOS & Privacy Tip */}
-      <section className="rounded-[22px] border border-espresso/[0.06] bg-card p-4 shadow-[0_8px_24px_-16px_rgba(81,66,55,0.16)]">
+      {/* Level 3: iOS & Privacy Tip (resting on canvas) */}
+      <section className="px-1 pt-1">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-espresso">
           <ShieldAlert className="h-3.5 w-3.5 text-cocoa" />
           {APP_TEXT.profile.iosTipTitle}
         </div>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+        <p className="mt-1.5 text-xs leading-relaxed text-muted">
           {APP_TEXT.profile.iosTipDesc}
         </p>
-        <div className="my-2.5 border-t border-espresso/[0.08]" />
+        <div className="my-3 border-t border-espresso/[0.08]" />
         <p className="text-[11px] leading-relaxed text-muted">{APP_TEXT.profile.privacyNote}</p>
       </section>
     </div>
