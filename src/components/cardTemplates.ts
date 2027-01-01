@@ -35,8 +35,41 @@ export const CARD_PAPERS: CardPaperOption[] = [
 export const CARD_STAMPS = ['无', 'TODAY', 'FAVORITE', 'REPEAT'] as const;
 export type CardStamp = (typeof CARD_STAMPS)[number];
 
+export type CardFilterId = 'original' | 'cream' | 'film' | 'retro' | 'sketch';
+
+export interface CardFilterOption {
+  id: CardFilterId;
+  name: string;
+  css: string;
+}
+
+export const CARD_FILTERS: CardFilterOption[] = [
+  { id: 'original', name: '原图', css: 'none' },
+  {
+    id: 'cream',
+    name: '奶油',
+    css: 'brightness(1.07) contrast(0.92) saturate(0.86) sepia(0.1)',
+  },
+  {
+    id: 'film',
+    name: '胶片',
+    css: 'contrast(1.06) saturate(0.84) sepia(0.24) brightness(1.02)',
+  },
+  {
+    id: 'retro',
+    name: '复古',
+    css: 'sepia(0.45) contrast(1.08) brightness(0.95) saturate(0.78)',
+  },
+  {
+    id: 'sketch',
+    name: '手绘',
+    css: 'grayscale(1) contrast(1.85) brightness(1.14)',
+  },
+];
+
 export interface CardCustomConfig {
   paperId: string;
+  filterId: CardFilterId;
   showPrice: boolean;
   showDate: boolean;
   showTags: boolean;
@@ -47,6 +80,7 @@ export interface CardCustomConfig {
 
 export const DEFAULT_CARD_CONFIG: CardCustomConfig = {
   paperId: 'default',
+  filterId: 'original',
   showPrice: true,
   showDate: true,
   showTags: true,

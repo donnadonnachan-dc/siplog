@@ -4,6 +4,7 @@ import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
 import { shareOrDownloadPng } from '../utils/share';
 import {
+  CARD_FILTERS,
   CARD_PAPERS,
   CARD_STAMPS,
   CARD_TEMPLATES,
@@ -52,6 +53,8 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
   const noPadded = String(drink.collectionNo).padStart(3, '0');
   const noteText = drink.note?.trim() || '把今天的这一杯，留成温柔的回忆。';
   const paperBg = CARD_PAPERS.find((p) => p.id === config.paperId)?.bg || undefined;
+  const filterCss = CARD_FILTERS.find((f) => f.id === config.filterId)?.css || 'none';
+  const photoStyle = filterCss !== 'none' ? { filter: filterCss } : undefined;
   const hasStamp = config.stamp !== '无';
   const showPrice = config.showPrice && typeof drink.priceMinor === 'number';
 
@@ -148,6 +151,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 photoId={drink.photoId}
                 category={drink.category}
                 alt={drink.drinkName}
+                style={photoStyle}
                 className="aspect-[4/5] w-full rounded-none object-cover"
               />
             </div>
@@ -244,6 +248,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                     photoId={drink.photoId}
                     category={drink.category}
                     alt={drink.drinkName}
+                    style={photoStyle}
                     className="aspect-square w-full rounded-none object-cover"
                   />
                 </div>
@@ -347,6 +352,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 photoId={drink.photoId}
                 category={drink.category}
                 alt={drink.drinkName}
+                style={photoStyle}
                 className="aspect-[4/5] w-full rounded-none object-cover"
               />
             </div>
@@ -398,6 +404,7 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 photoId={drink.photoId}
                 category={drink.category}
                 alt={drink.drinkName}
+                style={photoStyle}
                 className="aspect-[4/3] w-full rounded-sm object-cover"
               />
             </div>
@@ -472,6 +479,30 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
         {/* Collapsible Lightweight Customization Panel */}
         {showCustomize && (
           <div className="space-y-2.5 rounded-2xl bg-[#FAF4EA]/95 p-3 text-[#3E352F] shadow-lg backdrop-blur-sm">
+            {/* Photo Filter (100% local, free) */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="shrink-0 text-[11px] font-medium text-[#7A6A5D]">滤镜</span>
+              <div className="flex flex-wrap justify-end gap-1">
+                {CARD_FILTERS.map((fl) => {
+                  const active = config.filterId === fl.id;
+                  return (
+                    <button
+                      key={fl.id}
+                      type="button"
+                      onClick={() => updateConfig({ filterId: fl.id })}
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                        active
+                          ? 'bg-[#3E352F] text-white'
+                          : 'border border-[#3E352F]/15 bg-white text-[#7A6A5D]'
+                      }`}
+                    >
+                      {fl.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Paper Color */}
             <div className="flex items-center justify-between gap-2">
               <span className="shrink-0 text-[11px] font-medium text-[#7A6A5D]">纸色</span>

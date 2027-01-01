@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { db } from '../db/database';
 import { CATEGORY_META } from '../i18n/zhCN';
 import type { DrinkCategory } from '../types/drink';
@@ -8,6 +8,7 @@ interface DrinkPhotoImgProps {
   category: DrinkCategory;
   alt: string;
   className?: string;
+  style?: CSSProperties;
 }
 
 interface ResolvedPhoto {
@@ -20,6 +21,7 @@ export function DrinkPhotoImg({
   category,
   alt,
   className = 'h-28 w-full',
+  style,
 }: DrinkPhotoImgProps) {
   const [resolved, setResolved] = useState<ResolvedPhoto | null>(null);
   const meta = CATEGORY_META[category];
@@ -64,6 +66,7 @@ export function DrinkPhotoImg({
       <img
         src={resolved.url}
         alt={alt}
+        style={style}
         className={`animate-img-fade rounded-xl object-cover ${className}`}
       />
     );
@@ -74,6 +77,7 @@ export function DrinkPhotoImg({
       <img
         src={meta.illustration}
         alt={meta.label}
+        style={style}
         className="h-full w-full object-cover"
       />
     </div>
