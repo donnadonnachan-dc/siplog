@@ -1,4 +1,4 @@
-import { Calendar, Download, Edit3, Heart, Share2, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Calendar, ChevronDown, Download, Edit3, Heart, Share2, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { CATEGORY_META, formatPriceMinor } from '../i18n/zhCN';
 import type { DrinkRecord } from '../types/drink';
@@ -439,46 +439,57 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
           </div>
         )}
 
-        {/* Template Switcher Pills + Customize Toggle */}
-        <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
-          {CARD_TEMPLATES.map((t) => {
-            const active = template === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTemplate(t.id)}
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
-                  active
-                    ? 'bg-[#FAF4EA] text-[#3E352F] shadow-sm'
-                    : 'bg-white/20 text-white/90 hover:bg-white/30'
-                }`}
-              >
-                <span
-                  className="h-2.5 w-2.5 rounded-full border border-black/10"
-                  style={{ backgroundColor: t.swatch }}
-                />
-                {t.name}
-              </button>
-            );
-          })}
+        {/* Layer 2: Style Segmented Control */}
+        <div className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-medium text-white/85">选择风格</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1 rounded-full bg-white/15 p-1 backdrop-blur-sm">
+            {CARD_TEMPLATES.map((t) => {
+              const active = template === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTemplate(t.id)}
+                  className={`rounded-full py-1.5 text-[11px] font-medium transition-all ${
+                    active
+                      ? 'bg-[#FAF4EA] text-[#3E352F] shadow-sm'
+                      : 'text-white/85 hover:text-white'
+                  }`}
+                >
+                  {t.name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Layer 3: Collapsible Customize Bar (collapsed by default) */}
+        <div className="overflow-hidden rounded-2xl bg-[#FAF4EA]/95 text-[#3E352F] shadow-lg backdrop-blur-sm">
           <button
             type="button"
             onClick={() => setShowCustomize((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
-              showCustomize
-                ? 'bg-[#3E352F] text-white'
-                : 'bg-white/20 text-white/90 hover:bg-white/30'
-            }`}
+            className="flex w-full items-center justify-between px-3.5 py-2.5 text-left"
           >
-            <SlidersHorizontal className="h-3 w-3" />
-            定制
+            <div className="flex items-center gap-2.5">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#514237]" />
+              <div>
+                <p className="text-xs font-semibold text-[#3E352F]">调整海报</p>
+                <p className="text-[11px] text-[#7A6A5D]">
+                  点击后展开滤镜、纸色、文字和印章设置
+                </p>
+              </div>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 text-[#7A6A5D] transition-transform duration-200 ${
+                showCustomize ? 'rotate-180' : ''
+              }`}
+            />
           </button>
-        </div>
 
-        {/* Collapsible Lightweight Customization Panel */}
-        {showCustomize && (
-          <div className="space-y-2.5 rounded-2xl bg-[#FAF4EA]/95 p-3 text-[#3E352F] shadow-lg backdrop-blur-sm">
+          {showCustomize && (
+            <div className="space-y-2.5 border-t border-[#3E352F]/10 px-3.5 pb-3.5 pt-3">
             {/* Photo Filter (100% local, free) */}
             <div className="flex items-center justify-between gap-2">
               <span className="shrink-0 text-[11px] font-medium text-[#7A6A5D]">滤镜</span>
@@ -578,17 +589,18 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
                 })}
               </div>
             </div>
-          </div>
-        )}
+            </div>
+          )}
+        </div>
 
         {tip && <p className="text-center text-xs font-medium text-white">{tip}</p>}
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-5 gap-2">
           <button
             type="button"
             disabled={exporting}
             onClick={handleExport}
-            className="flex items-center justify-center gap-1.5 rounded-full bg-white/95 py-2.5 text-xs font-medium text-[#3E352F] shadow-sm transition-transform active:scale-[0.98] disabled:opacity-60"
+            className="col-span-2 flex items-center justify-center gap-1.5 rounded-full bg-white/95 py-3 text-xs font-medium text-[#3E352F] shadow-sm transition-transform active:scale-[0.98] disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
             保存图片
@@ -597,10 +609,10 @@ export function DrinkPosterModal({ drink, onClose, onEdit }: DrinkPosterModalPro
             type="button"
             disabled={exporting}
             onClick={handleShare}
-            className="flex items-center justify-center gap-1.5 rounded-full bg-[#514237] py-2.5 text-xs font-medium text-[#FAF4EA] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
+            className="col-span-3 flex items-center justify-center gap-1.5 rounded-full bg-[#514237] py-3 text-xs font-medium text-[#FAF4EA] shadow-lg transition-transform active:scale-[0.98] disabled:opacity-60"
           >
             <Share2 className="h-3.5 w-3.5" />
-            分享
+            分享海报
           </button>
         </div>
       </div>
